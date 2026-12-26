@@ -2,8 +2,8 @@ import { Box, Button, Typography } from '@mui/material';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Board, tvType } from '../components/board.js';
 import { ConfirmDialog, confirmDialogFor } from '../components/confirmDialog.js';
-import { Recover } from '../components/paper.js';
 import { RoundStandings } from '../components/standings.js';
+import { Recover } from '../components/surface.js';
 import { BoardHowTo } from '../games/howTo.js';
 import { gameCatalog, viewsFor } from '../games/registry.js';
 import { GameLabel } from '../games/viewKit.js';
@@ -11,8 +11,8 @@ import { tokens } from '../tokens.js';
 import type { Action, Transport, ViewFrame } from '../transport/types.js';
 import { useScreen } from '../useScreen.js';
 import { CustomizeQuestions } from './customizeQuestions.js';
-import { Lobby } from './hostLobby.js';
-import { LeaveControl, RoundPill, joinHost } from './hostParts.js';
+import { GamePicker, Roster } from './hostLobby.js';
+import { LeaveControl, RoundLabel, joinHost } from './hostParts.js';
 import { phaseAnnouncement } from './phaseLabel.js';
 
 /** The host's one control button, resolved for any game from the current frame. */
@@ -55,12 +55,11 @@ function startHint(frame: ViewFrame): string | null {
     : null;
 }
 
-// Board-scale buttons (UX-1): the primary is a markerDeep pill (theme), the rest outlined.
+// Board-scale buttons (UX-1): the primary is the action blue (theme), the rest outlined.
 const bigButton = {
   fontSize: tvType.button,
   minHeight: 'clamp(52px, 4.4vw, 76px)',
-  px: 'clamp(24px, 2.6vw, 48px)',
-  borderRadius: 999,
+  px: 'clamp(24px, 2.4vw, 44px)',
 } as const;
 
 export function HostScreen({
@@ -94,7 +93,7 @@ export function HostScreen({
 
   if (frame === null) {
     return (
-      <Board code="····" hint={<>Opening the room…</>} reconnecting={reconnecting}>
+      <Board code="····" hint="Opening the room…" reconnecting={reconnecting}>
         {null}
       </Board>
     );
@@ -129,6 +128,56 @@ export function HostScreen({
       onExit();
     },
   });
+  const roundOver = over && !picking;
+  const secondary = {
+    variant: 'outlined',
+    size: 'large',
+    color: 'inherit',
+    sx: bigButton,
+  } as const;
+  // The primary button always ends the bar, so it never moves between phases or hints.
+  const controls = (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 2,
+        flexWrap: 'wrap',
+      }}
+    >
+      {hint !== null ? (
+        <Typography sx={{ mr: 'auto', color: tokens.color.onTableSoft, fontSize: tvType.body }}>
+          {hint}
+        </Typography>
+      ) : null}
+      {roundOver ? (
+        <Button {...secondary} onClick={() => setConfirm('change')}>
+          Change game
+        </Button>
+      ) : null}
+      {frame.phase === 'IN_GAME' ? (
+        <Button {...secondary} onClick={() => setConfirm('end')}>
+          End round
+        </Button>
+      ) : null}
+      {gameOver ? null : (
+        <Button
+          variant="contained"
+          size="large"
+          sx={bigButton}
+          disabled={control.actions.length === 0 || customizeBlocked || (exhausted && showPicker)}
+          onClick={() => {
+            for (const action of control.actions) {
+              send(action);
+            }
+          }}
+        >
+          {control.label}
+        </Button>
+      )}
+    </Box>
+  );
   return (
     <Board
       code={frame.code}
@@ -136,25 +185,36 @@ export function HostScreen({
       joinHost={joinHost()}
       codeFirst={frame.phase === 'LOBBY'}
       heroFoot={
-        game !== undefined && game.howTo.length > 0 ? <BoardHowTo game={game} /> : undefined
+        <>
+          {game !== undefined && game.howTo.length > 0 ? <BoardHowTo game={game} /> : null}
+          <Roster frame={frame} />
+        </>
       }
       badge={
-        frame.round > 0 ? (
-          <RoundPill
-            round={frame.round}
-            total={frame.roundsTotal}
-            over={over}
-            exhausted={exhausted}
-          />
-        ) : undefined
+        <>
+          {showPicker ? null : <GameLabel name={game?.name} />}
+          {frame.round > 0 ? (
+            <RoundLabel
+              round={frame.round}
+              total={frame.roundsTotal}
+              over={over}
+              exhausted={exhausted}
+            />
+          ) : null}
+        </>
       }
       corner={<LeaveControl onLeave={() => setConfirm('leave')} />}
       reconnecting={reconnecting}
       announce={phaseAnnouncement(frame)}
+      foot={controls}
     >
       {showPicker ? (
-        <>
-          <Lobby frame={frame} onSelect={(id) => send({ type: 'selectGame', gameId: id })} />
+        <Box>
+          <GamePicker
+            games={gameCatalog()}
+            selectedId={frame.selectedGameId}
+            onSelect={(id) => send({ type: 'selectGame', gameId: id })}
+          />
           {views?.packs !== undefined && frame.selectedGameId !== null ? (
             <CustomizeQuestions
               key={frame.selectedGameId}
@@ -165,77 +225,36 @@ export function HostScreen({
               onBlockedChange={onCustomizeBlocked}
             />
           ) : null}
-        </>
+          {frame.phase === 'LOBBY' ? null : (
+            <Box sx={{ mt: 4 }}>
+              <Roster frame={frame} />
+            </Box>
+          )}
+        </Box>
       ) : (
-        <Box>
-          <Box sx={{ mb: 1 }}>
-            <GameLabel name={game?.name} />
-          </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            // The round's result and the standings share one screen, side by side.
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: roundOver ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+            },
+            gap: 'clamp(28px, 3.4vw, 68px)',
+            alignItems: 'start',
+          }}
+        >
           <views.Host view={frame.gameView} players={frame.players} />
+          {roundOver ? (
+            <RoundStandings
+              round={frame.scores}
+              session={frame.sessionScores}
+              players={frame.players}
+              title={exhausted ? 'Final standings' : 'Standings so far'}
+            />
+          ) : null}
         </Box>
       )}
-      {over && !picking ? (
-        <Box sx={{ mt: 'clamp(24px, 3vw, 48px)' }}>
-          <RoundStandings
-            round={frame.scores}
-            session={frame.sessionScores}
-            players={frame.players}
-            title={exhausted ? 'Final standings' : 'Standings so far'}
-          />
-        </Box>
-      ) : null}
-      <Box
-        sx={{
-          mt: 'clamp(28px, 3.4vw, 56px)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          flexWrap: 'wrap',
-        }}
-      >
-        {gameOver ? null : (
-          <Button
-            variant="contained"
-            size="large"
-            sx={bigButton}
-            disabled={control.actions.length === 0 || customizeBlocked || (exhausted && showPicker)}
-            onClick={() => {
-              for (const action of control.actions) {
-                send(action);
-              }
-            }}
-          >
-            {control.label}
-          </Button>
-        )}
-        {over && !picking ? (
-          <Button
-            variant="outlined"
-            size="large"
-            color="inherit"
-            sx={bigButton}
-            onClick={() => setConfirm('change')}
-          >
-            Change game
-          </Button>
-        ) : null}
-        {frame.phase === 'IN_GAME' ? (
-          <Button
-            variant="outlined"
-            size="large"
-            color="inherit"
-            sx={bigButton}
-            onClick={() => setConfirm('end')}
-          >
-            End game
-          </Button>
-        ) : null}
-        {hint !== null ? (
-          <Typography sx={{ color: tokens.color.inkSoft, fontSize: tvType.body }}>
-            {hint}
-          </Typography>
-        ) : null}
-      </Box>
       {confirmProps !== null ? (
         <ConfirmDialog
           open

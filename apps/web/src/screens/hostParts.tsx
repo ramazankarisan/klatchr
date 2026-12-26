@@ -1,14 +1,15 @@
-import { Box, Button } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
+import { tvType } from '../components/board.js';
 import { tokens } from '../tokens.js';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-/** The round pill's words (S6, F4, UX-1): `Round N of M` while it plays and
- * `Round N of M · standings` on the standings screen — which End game can also reach
+/** The round label's words (S6, F4, UX-1): `Round N of M` while it plays and
+ * `Round N of M · standings` on the standings screen — which End round can also reach
  * mid-round, so it never claims the round finished (`Round N` / `Round N · standings` when
  * unbounded) — and `All N questions played` once the set is spent (the game-over screen). */
-function roundLabel(round: number, total: number, over: boolean, exhausted: boolean): string {
+function roundText(round: number, total: number, over: boolean, exhausted: boolean): string {
   if (exhausted) {
     return `All ${plural(round, 'question', 'questions')} played`;
   }
@@ -16,30 +17,20 @@ function roundLabel(round: number, total: number, over: boolean, exhausted: bool
   return over ? `${of} · standings` : of;
 }
 
-/** The round-counter pill for the board's top bar. */
-export function RoundPill({
+/** The round counter in the board's top bar. */
+export function RoundLabel({
   round,
   total,
   over,
   exhausted,
 }: { round: number; total: number; over: boolean; exhausted: boolean }): ReactNode {
   return (
-    <Box
+    <Typography
       component="span"
-      sx={{
-        fontSize: 'clamp(15px, 1.4vw, 24px)',
-        fontWeight: 800,
-        color: tokens.color.ink,
-        backgroundColor: tokens.color.card,
-        boxShadow: tokens.elevation.lift,
-        borderRadius: 999,
-        px: 'clamp(14px, 1.4vw, 24px)',
-        py: 'clamp(4px, 0.6vw, 10px)',
-        whiteSpace: 'nowrap',
-      }}
+      sx={{ fontSize: tvType.lead, color: tokens.color.onTableSoft, whiteSpace: 'nowrap' }}
     >
-      {roundLabel(round, total, over, exhausted)}
-    </Box>
+      {roundText(round, total, over, exhausted)}
+    </Typography>
   );
 }
 
@@ -48,16 +39,18 @@ export function RoundPill({
 export function LeaveControl({ onLeave }: { onLeave: () => void }): ReactNode {
   return (
     <Button
-      variant="outlined"
+      variant="text"
       color="inherit"
       onClick={onLeave}
       sx={{
-        minHeight: 44,
-        fontSize: 'clamp(14px, 1.1vw, 18px)',
+        px: 0,
+        fontSize: 'clamp(16px, 1.1vw, 20px)',
         fontWeight: 600,
-        color: tokens.color.inkSoft,
-        borderColor: tokens.color.inkFaint,
+        color: tokens.color.onTableSoft,
+        textDecoration: 'underline',
+        textUnderlineOffset: '.25em',
         whiteSpace: 'nowrap',
+        '&:hover': { textDecoration: 'underline', color: tokens.color.onTable },
       }}
     >
       Leave &amp; close room…

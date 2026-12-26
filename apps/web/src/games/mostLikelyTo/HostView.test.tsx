@@ -28,9 +28,8 @@ describe('vote board', () => {
       total: 3,
     });
     expect(screen.getByText(/2 of 3 voted/i)).toBeTruthy();
-    expect(screen.getByText('Ada')).toBeTruthy(); // a voter's name-chip, no target
-    expect(screen.getAllByText('thinking…')).toHaveLength(1); // only Cy is still voting (shared chips)
-    expect(screen.getByRole('progressbar', { name: '2 of 3 voted' })).toBeTruthy();
+    expect(screen.getByText('Ada')).toBeTruthy(); // a voter's place, no target
+    expect(screen.getAllByText('thinking…')).toHaveLength(1); // only Cy is still voting
   });
 });
 
@@ -52,7 +51,7 @@ describe('results board', () => {
         { playerId: 'p3', points: 0 },
       ],
     });
-    expect(screen.getByText('Most likely')).toBeTruthy(); // the winner stamp (exact — not the prompt)
+    expect(screen.getByText('Most likely')).toBeTruthy(); // the winner card (exact — not the prompt)
     expect(screen.getByText(/3 votes/i)).toBeTruthy(); // winner's count
   });
 

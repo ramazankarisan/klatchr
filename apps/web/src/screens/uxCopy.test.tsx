@@ -96,7 +96,7 @@ describe('the disabled "Start the round" says why (8.2)', () => {
 
   it('enough players → no hint, Start is enabled', () => {
     renderHost(hostLobby({ selectedGameId: 'guess-who', players: players(3) }));
-    expect(screen.queryByText(/pick a game|need \d+ more/i)).toBeNull();
+    expect(screen.queryByText(/pick a game to begin|need \d+ more/i)).toBeNull();
     expect(
       (screen.getByRole('button', { name: /start the round/i }) as HTMLButtonElement).disabled,
     ).toBe(false);

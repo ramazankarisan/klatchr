@@ -1,7 +1,8 @@
 import { Box, Typography } from '@mui/material';
 import { type ReactNode, useCallback } from 'react';
-import { DymoCode, Phone, Recover } from '../components/paper.js';
+import { CodeCards } from '../components/cards.js';
 import { SessionStandings } from '../components/standings.js';
+import { Phone, Recover } from '../components/surface.js';
 import { gameCatalog, viewsFor } from '../games/registry.js';
 import { GameLabel } from '../games/viewKit.js';
 import { tokens } from '../tokens.js';
@@ -11,22 +12,19 @@ import { useScreen } from '../useScreen.js';
 import { phaseAnnouncement } from './phaseLabel.js';
 import { PhoneLobby } from './phoneLobby.js';
 
-/** The phone header: the wordmark, your name (omitted in the waiting room, whose name-tag
- * carries it) and the room code on tape. */
+/** The phone header: the wordmark, your name (omitted in the waiting room, whose card
+ * carries it) and the room code. */
 function Brand({ code, name }: { code: string; name?: string }): ReactNode {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Typography variant="h3" sx={{ fontSize: 19 }}>
-        <Box component="span" sx={{ color: tokens.color.marker }}>
-          K
-        </Box>
-        latchr
+      <Typography variant="h3" component="p" sx={{ fontSize: 24 }}>
+        Klatchr
       </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
         {name !== undefined ? (
-          <Typography sx={{ fontSize: 12, color: tokens.color.inkSoft }}>{name}</Typography>
+          <Typography sx={{ fontSize: 17, fontWeight: 700 }}>{name}</Typography>
         ) : null}
-        <DymoCode code={code} size="small" />
+        <CodeCards code={code} size="small" />
       </Box>
     </Box>
   );
@@ -46,11 +44,10 @@ function SessionLine({ frame, id }: { frame: ViewFrame; id: string }): ReactNode
       sx={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        fontFamily: tokens.font.mono,
-        fontSize: 12,
-        fontWeight: 700,
-        color: tokens.color.markerDeep,
+        gap: 2,
+        fontSize: 17,
+        color: tokens.color.onTableSoft,
+        fontVariantNumeric: 'tabular-nums',
       }}
     >
       <Box component="span">Round {frame.round}</Box>
@@ -75,10 +72,10 @@ function Centered({ title, body }: { title: string; body: string }): ReactNode {
         gap: 1,
       }}
     >
-      <Typography variant="h3" sx={{ fontSize: 22 }}>
+      <Typography variant="h2" sx={{ fontSize: 34, lineHeight: 1.05 }}>
         {title}
       </Typography>
-      <Typography sx={{ color: tokens.color.inkSoft, fontSize: 14 }}>{body}</Typography>
+      <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 18 }}>{body}</Typography>
     </Box>
   );
 }
@@ -131,11 +128,28 @@ export function PlayerScreen({
       <views.Player view={frame.gameView} players={frame.players} youId={id} onEvent={onEvent} />
     );
   const announce = phaseAnnouncement(frame);
+  // What is being played and where you stand, on one line. Nothing to say before a game is picked.
+  const gameLine =
+    game === undefined && frame.round < 1 ? null : (
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          columnGap: 2,
+          borderTop: `1px solid ${tokens.color.tableLine}`,
+          pt: 1.25,
+        }}
+      >
+        <GameLabel name={game?.name} />
+        <SessionLine frame={frame} id={id} />
+      </Box>
+    );
   const header = (
     <>
       <Brand code={frame.code} name={me?.nickname ?? 'You'} />
-      <GameLabel name={game?.name} />
-      <SessionLine frame={frame} id={id} />
+      {gameLine}
     </>
   );
 
@@ -150,7 +164,7 @@ export function PlayerScreen({
     return (
       <Phone reconnecting={reconnecting} announce={announce}>
         {header}
-        {terminal ? play() : <Centered title="That’s a wrap!" body="The host ended the round." />}
+        {terminal ? play() : <Centered title="Round over" body="The host ended the round." />}
         {anyScores ? (
           <SessionStandings scores={frame.sessionScores} players={frame.players} title="Overall" />
         ) : null}
@@ -158,13 +172,12 @@ export function PlayerScreen({
     );
   }
   if (frame.phase === 'LOBBY') {
-    // The waiting room (UX-2): the header (code tape, game label, and between rounds the
-    // session line), then its own top row — your name-tag and Leave room.
+    // The waiting room (UX-2): the header (code, and between rounds the game and
+    // session line; "Next up" names the game before that), then its own top row: your card and Leave room.
     return (
       <Phone reconnecting={reconnecting} announce={announce}>
         <Brand code={frame.code} />
-        <GameLabel name={game?.name} />
-        <SessionLine frame={frame} id={id} />
+        {frame.round < 1 ? null : gameLine}
         <PhoneLobby
           code={frame.code}
           youId={id}

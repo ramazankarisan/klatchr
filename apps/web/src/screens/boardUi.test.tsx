@@ -84,7 +84,7 @@ describe('one ranked standings table (UX-1)', () => {
       );
     expect(rows).toEqual([
       ['1', 'Bo', '+2', '5'],
-      ['2', 'Ada', '—', '4'],
+      ['2', 'Ada', '0', '4'],
       ['3', 'Cy', '+1', '1'],
     ]);
   });
@@ -135,7 +135,7 @@ describe('board chrome (UX-1)', () => {
     (_: string, el: Element | null): boolean =>
       el?.tagName === 'P' && el.textContent === text;
 
-  it('the lobby is code-first: the code on hero tape and a "Join at <host>/<CODE>" link', () => {
+  it('the lobby is code-first: the code on hero cards and a "Join at <host>/<CODE>" link', () => {
     renderHost(frame({ phase: 'LOBBY', round: 0, scores: null, sessionScores: [] }));
     expect(screen.getAllByLabelText('room code WXYZ')).toHaveLength(1);
     // UX-2: the /CODE link now opens the join form pre-filled, so the board shows it.
@@ -152,7 +152,7 @@ describe('board chrome (UX-1)', () => {
     const user = userEvent.setup();
     const t = renderHost(frame({ phase: 'IN_GAME', gameView: null }));
     const leave = screen.getByRole('button', { name: 'Leave & close room…' });
-    const endGame = screen.getByRole('button', { name: /end game/i });
+    const endGame = screen.getByRole('button', { name: /end round/i });
     expect(leave.parentElement).not.toBe(endGame.parentElement); // not in the action row
     await user.click(leave);
     expect(t.sent).not.toContainEqual({ type: 'leave' }); // nothing until confirmed

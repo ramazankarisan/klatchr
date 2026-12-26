@@ -32,22 +32,24 @@ describe('collect', () => {
     total: 3,
   };
 
-  it('submits the typed answer via Tape it up', async () => {
+  it('submits the typed answer via Send answer', async () => {
     const user = userEvent.setup();
     const { onEvent } = renderView(collect);
     await user.type(screen.getByLabelText(/your answer/i), 'Tacos');
-    await user.click(screen.getByRole('button', { name: /tape it up/i }));
+    await user.click(screen.getByRole('button', { name: /send answer/i }));
     expect(onEvent).toHaveBeenCalledWith({ type: 'submit', text: 'Tacos' });
   });
 
   it('disables the button until something is typed', () => {
     renderView(collect);
-    expect(screen.getByRole('button', { name: /tape it up/i }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: /send answer/i }).hasAttribute('disabled')).toBe(
+      true,
+    );
   });
 
   it('shows a locked state once submitted', () => {
     renderView({ ...collect, youSubmitted: true });
-    expect(screen.getByText(/answer taped up/i)).toBeTruthy();
+    expect(screen.getByText(/your answer is in/i)).toBeTruthy();
     expect(screen.queryByLabelText(/your answer/i)).toBeNull();
   });
 
@@ -70,14 +72,14 @@ describe('collect', () => {
   it('F12/B4 skip sends a skip event (not a blank card) so the host sees it', async () => {
     const user = userEvent.setup();
     const { onEvent } = renderView(collect);
-    await user.click(screen.getByRole('button', { name: /skip — i.ll just guess/i }));
+    await user.click(screen.getByRole('button', { name: /skip, i.ll just guess/i }));
     expect(onEvent).toHaveBeenCalledWith({ type: 'skip' }); // server-driven, host counts it
     expect(onEvent).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'submit' }));
   });
 
   it('B4 shows the locked skipped state from the frame (survives a reload)', () => {
     renderView({ ...collect, youSkipped: true });
-    expect(screen.getByText(/skipped — you.ll still guess/i)).toBeTruthy();
+    expect(screen.getByText(/skipped\. you.ll still guess/i)).toBeTruthy();
     expect(screen.queryByLabelText(/your answer/i)).toBeNull(); // form gone
   });
 });
@@ -98,7 +100,7 @@ describe('guess', () => {
   it('marks your own card (by id) and never offers it for guessing', () => {
     renderView(guess);
     expect(screen.getByText(/your card/i)).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /tap to name/i })).toHaveLength(1); // only c0
+    expect(screen.getAllByRole('button', { name: /choose who wrote it/i })).toHaveLength(1); // only c0
   });
 
   it('F8 shows the prompt while guessing', () => {
@@ -117,13 +119,13 @@ describe('guess', () => {
       yourCardId: 'c0',
     });
     expect(screen.getAllByText(/your card/i)).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: /tap to name/i })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /choose who wrote it/i })).toHaveLength(1);
   });
 
   it('opens the picker, excludes yourself, and guesses the chosen player', async () => {
     const user = userEvent.setup();
     const { onEvent } = renderView(guess);
-    await user.click(screen.getByRole('button', { name: /tap to name/i }));
+    await user.click(screen.getByRole('button', { name: /choose who wrote it/i }));
     expect(screen.queryByRole('button', { name: /^You$/ })).toBeNull(); // p1 excluded
     await user.click(screen.getByRole('button', { name: /marcus/i }));
     expect(onEvent).toHaveBeenCalledWith({ type: 'guess', cardId: 'c0', author: 'p2' });

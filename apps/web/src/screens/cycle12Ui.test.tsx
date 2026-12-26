@@ -54,7 +54,7 @@ describe('host game-over when the question set is spent (F4)', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: /change game/i }),
     );
     // The picker is open with a Start button again — disabled + a re-pick hint, not absent.
-    expect(screen.getByText(/choose tonight.s game/i)).toBeTruthy();
+    expect(screen.getByText('Pick a game')).toBeTruthy();
     expect(screen.getByRole('button', { name: /start the round/i }).hasAttribute('disabled')).toBe(
       true,
     );
@@ -90,7 +90,7 @@ describe('host leave + confirm dialogs (F6/F7)', () => {
     const user = userEvent.setup();
     const t = new FrameTransport(frame({ phase: 'IN_GAME' }));
     render(withTheme(<HostScreen transport={t} onExit={() => {}} />));
-    await user.click(screen.getByRole('button', { name: /end game/i }));
+    await user.click(screen.getByRole('button', { name: /end round/i }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /cancel/i }));
     expect(t.sent).not.toContainEqual({ type: 'endGame' });
     expect(screen.queryByRole('dialog')).toBeNull(); // dialog closed

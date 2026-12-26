@@ -51,33 +51,33 @@ const lobby = (viewer: ViewFrame['viewer']): ViewFrame => ({
 const withTheme = (node: ReactNode): ReactNode => (
   <ThemeProvider theme={theme}>{node}</ThemeProvider>
 );
-const tape = () => screen.queryByText(/reconnecting/i);
+const strip = () => screen.queryByText(/reconnecting/i);
 
 describe('Reconnecting… indicator (7.2)', () => {
-  it('shows the tape on the host board only while reconnecting, and clears on live', () => {
+  it('shows the strip on the host board only while reconnecting, and clears on live', () => {
     const t = new FakeTransport(lobby({ role: 'host' }));
     render(withTheme(<HostScreen transport={t} onExit={() => {}} />));
-    expect(tape()).toBeNull(); // live → no indicator
+    expect(strip()).toBeNull(); // live → no indicator
 
     t.drive('reconnecting');
-    expect(tape()).toBeTruthy();
+    expect(strip()).toBeTruthy();
     expect(
       screen.getAllByRole('status').some((s) => /reconnecting/i.test(s.textContent ?? '')),
     ).toBe(true);
 
     t.drive('live');
-    expect(tape()).toBeNull(); // heals → indicator gone
+    expect(strip()).toBeNull(); // heals → indicator gone
   });
 
-  it('shows the tape on the player phone only while reconnecting', () => {
+  it('shows the strip on the player phone only while reconnecting', () => {
     const t = new FakeTransport(lobby({ role: 'player', id: 'p1' }));
     render(withTheme(<PlayerScreen transport={t} onExit={() => {}} />));
-    expect(tape()).toBeNull();
+    expect(strip()).toBeNull();
 
     t.drive('reconnecting');
-    expect(tape()).toBeTruthy();
+    expect(strip()).toBeTruthy();
 
     t.drive('live');
-    expect(tape()).toBeNull();
+    expect(strip()).toBeNull();
   });
 });

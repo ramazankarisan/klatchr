@@ -27,25 +27,24 @@ describe('host collect progress (UX-1)', () => {
     total: 2,
   };
 
-  it('shows the count and a progress bar', () => {
+  it('shows the count and a place at the table per seated player', () => {
     renderHost(collect);
     expect(screen.getByText('1 of 2 answered')).toBeTruthy();
-    const bar = screen.getByRole('progressbar', { name: '1 of 2 answered' });
-    expect(bar.getAttribute('aria-valuenow')).toBe('1');
-    expect(bar.getAttribute('aria-valuemax')).toBe('2');
+    const progress = screen.getByRole('region', { name: 'Who has acted' });
+    expect(within(progress).getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('names who has answered and who is still thinking — seated players only', () => {
     renderHost(collect);
-    expect(screen.getByText('Priya')).toBeTruthy(); // answered (✓ chip)
-    expect(screen.getByText('Lena')).toBeTruthy(); // waiting chip…
+    expect(screen.getByText('Priya')).toBeTruthy(); // answered (a card is down)
+    expect(screen.getByText('Lena')).toBeTruthy(); // an empty place…
     expect(screen.getAllByText('thinking…')).toHaveLength(1); // …only Lena is still going
     expect(screen.queryByText('Omar')).toBeNull(); // a spectator is not waited on
   });
 });
 
 describe('host progress is derived and defensive (UX-1)', () => {
-  it('derives count and total from the seated ids, so label, bar and chips agree', () => {
+  it('derives count and total from the seated ids, so the label and the places agree', () => {
     // A stale count and an id that is not seated (the spectator) must not skew the line.
     renderHost({
       phase: 'collect',
@@ -55,7 +54,8 @@ describe('host progress is derived and defensive (UX-1)', () => {
       total: 9,
     });
     expect(screen.getByText('1 of 2 answered')).toBeTruthy();
-    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getAllByText('thinking…')).toHaveLength(1);
   });
 
   it('reads an off-shape view (lists missing or not lists) as nobody yet — never throws', () => {
@@ -82,14 +82,13 @@ describe('host guess progress (UX-1)', () => {
     guessed: ['p2'],
   };
 
-  it('counts who has guessed, with a chip per seated player', () => {
+  it('counts who has guessed, with a place per seated player', () => {
     renderHost(guess);
     expect(screen.getByText('1 of 2 have guessed')).toBeTruthy();
-    expect(screen.getByRole('progressbar', { name: '1 of 2 have guessed' })).toBeTruthy();
     expect(screen.getAllByText('thinking…')).toHaveLength(1); // Priya has not guessed yet
   });
 
-  it('keeps names off the answer cards — the chips say who acted, never who wrote what', () => {
+  it('keeps names off the answer cards — the places say who acted, never who wrote what', () => {
     renderHost(guess);
     const cards = screen.getByRole('list', { name: 'Answer cards' });
     expect(within(cards).getAllByRole('listitem')).toHaveLength(2);
@@ -99,7 +98,7 @@ describe('host guess progress (UX-1)', () => {
 });
 
 describe('host reveal', () => {
-  it('stamps each card with its author; the standings table lives on the platform board', () => {
+  it('names the author on each card; the standings table lives on the platform board', () => {
     renderHost({
       phase: 'reveal',
       prompt: 'A hill you’ll die on?',
@@ -111,7 +110,6 @@ describe('host reveal', () => {
     });
     const cards = screen.getByRole('list', { name: 'Answer cards' });
     expect(within(cards).getByText('Lena')).toBeTruthy();
-    expect(within(cards).getByText('Said it')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull(); // no second, game-level scoreboard
   });
 });

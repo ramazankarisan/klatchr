@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tokens } from '../tokens.js';
 
-/** The one "N of M" progress bar (UX-1 board, UX-2 phone): a markerDeep fill on kraft,
+/** The one "N of M" progress bar (UX-2 phone): a white fill in a dark well,
  * exposed as a `progressbar` with its count. `label` names it; `height` sizes it. */
 export function ProgressBar({
   done,
@@ -24,15 +24,15 @@ export function ProgressBar({
       aria-valuemax={total}
       aria-valuenow={done}
       sx={{
-        // Grows along a row (the board), keeps its own height in a column (the phone).
-        flex: '1 1 auto',
+        // Keeps its own height in a column.
+        flex: '0 0 auto',
         height,
         borderRadius: 999,
-        backgroundColor: tokens.color.kraft2,
+        backgroundColor: tokens.color.tableDeep,
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ height: '100%', width: `${pct}%`, backgroundColor: tokens.color.markerDeep }} />
+      <Box sx={{ height: '100%', width: `${pct}%`, backgroundColor: tokens.color.onTable }} />
     </Box>
   );
 }

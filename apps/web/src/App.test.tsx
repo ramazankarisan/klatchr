@@ -20,7 +20,7 @@ describe('App', () => {
     sessionStorage.setItem('klatchr:host', JSON.stringify({ code: 'WXYZ', hostToken: 'htok' }));
     renderApp();
     // Straight onto the host board, not the "Host a room" landing.
-    expect(screen.getByText(/choose tonight.s game/i)).toBeTruthy();
+    expect(screen.getByText('Pick a game')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /host a room/i })).toBeNull();
   });
 
@@ -58,10 +58,10 @@ describe('App', () => {
     expect(await screen.findByText(/answered/i)).toBeTruthy();
 
     await user.click(await screen.findByRole('button', { name: /show the cards/i }));
-    expect(await screen.findByText(/guess who said it — on your phones/i)).toBeTruthy();
+    expect(await screen.findByText(/guess who wrote each card/i)).toBeTruthy();
 
     await user.click(await screen.findByRole('button', { name: /reveal the authors/i }));
-    expect(await screen.findByText(/the authors are/i)).toBeTruthy();
+    expect(await screen.findByText(/who wrote what/i)).toBeTruthy();
     expect(await screen.findByRole('button', { name: /new round/i })).toBeTruthy();
   });
 

@@ -21,11 +21,11 @@ interface RecoverProps extends ErrorCopy {
 const COPY: Record<string, ErrorCopy> = {
   NO_SUCH_ROOM: {
     title: 'No room with that code',
-    body: "Check the four letters on the host's screen and try again.",
+    body: 'Check the four letters on the host’s screen and try again.',
   },
   ROOM_FULL: {
     title: 'That room is full',
-    body: 'This round is at capacity — ask the host to start a new round.',
+    body: 'This round is at capacity. Ask the host to start a new round.',
   },
   EMPTY_NICKNAME: {
     title: 'Add your name',
@@ -41,7 +41,7 @@ const COPY: Record<string, ErrorCopy> = {
   },
   JOIN_FAILED: {
     title: "Couldn't join",
-    body: 'Something went wrong — please try again.',
+    body: 'Something went wrong. Please try again.',
   },
   SUPERSEDED: {
     title: 'Opened somewhere else',
@@ -49,7 +49,7 @@ const COPY: Record<string, ErrorCopy> = {
   },
   SERVER_FULL: {
     title: 'Klatchr is busy',
-    body: 'Too many rooms are open right now — try again in a minute.',
+    body: 'Too many rooms are open right now. Try again in a minute.',
   },
   TOO_MANY_ROOMS: {
     title: 'Too many rooms open',

@@ -74,7 +74,7 @@ export function guessWhoStep(view: unknown): HostStep {
 
 /** The three-step how-to-play (UX-2), shown on the TV lobby and the phone waiting room. */
 export const guessWhoHowTo = [
-  'Everyone answers the question on their phone — nobody sees who wrote what.',
+  'Everyone answers the question on their phone. Nobody sees who wrote what.',
   'The answers go up on the big screen, with no names.',
   'Guess who wrote each one. A point per right guess.',
 ] as const;

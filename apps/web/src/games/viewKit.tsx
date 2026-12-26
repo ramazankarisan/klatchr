@@ -1,14 +1,17 @@
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
+import { tvType } from '../components/board.js';
+import { PlayerTag, face } from '../components/cards.js';
+import { Icon } from '../components/icons.js';
 import { nameOf } from '../players.js';
-import { playerColor, tokens } from '../tokens.js';
+import { tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
 import type { PlayerViewProps } from './viewProps.js';
 
 /**
- * Shared paper-design primitives for game views. The platform hosts many games
- * against one design system (design.md), so the tape/name-tag/tally pieces live
- * here and every game's Host/Player view composes them — no per-game re-styling.
+ * Shared primitives for game views. The platform hosts many games against one design system
+ * (design.md), so the prompt/name-tag/tally pieces live here and every game's Host/Player view
+ * composes them, with no per-game re-styling.
  */
 
 /** The running game's name, shown on the board + phone so players always know what
@@ -18,112 +21,75 @@ export function GameLabel({ name }: { name: string | undefined }): ReactNode {
     return null;
   }
   return (
-    <Typography
-      sx={{
-        fontFamily: tokens.font.mono,
-        fontSize: 'clamp(13px, 1.1vw, 20px)',
-        fontWeight: 700,
-        letterSpacing: '0.08em',
-        textTransform: 'uppercase',
-        color: tokens.color.markerDeep,
-      }}
-    >
+    <Typography component="span" sx={{ fontSize: { xs: 17, md: tvType.lead }, fontWeight: 700 }}>
       {name}
     </Typography>
   );
 }
 
-/** Small eyebrow above a phone's content. */
-export function PlayerKicker({ children }: { children: ReactNode }): ReactNode {
+/** The question at the top of a phone, with an optional line under it. */
+export function PhonePrompt({ text, note }: { text: string; note?: ReactNode }): ReactNode {
   return (
-    <Typography variant="overline" sx={{ color: tokens.color.markerDeep, fontSize: 11 }}>
-      {children}
-    </Typography>
-  );
-}
-
-/** Eyebrow on the shared board. */
-export function HostKicker({ children }: { children: ReactNode }): ReactNode {
-  return (
-    <Typography
-      variant="overline"
-      sx={{
-        color: tokens.color.markerDeep,
-        display: 'block',
-        mb: 1,
-        fontSize: 'clamp(16px, 1.4vw, 24px)',
-        lineHeight: 1.4,
-      }}
-    >
-      {children}
-    </Typography>
-  );
-}
-
-/** A big board prompt. On the shared screen it scales with the viewport (8.2, UX-1) so
- * it reads across a room — clamped so it never gets tiny on a phone-mirrored board
- * nor overflows a wide projector. */
-export function Prompt({ text }: { text: string }): ReactNode {
-  return (
-    <Typography
-      variant="h2"
-      sx={{ fontSize: 'clamp(36px, 4.6vw, 76px)', lineHeight: 1.08, maxWidth: '24ch' }}
-    >
-      {text}
-    </Typography>
-  );
-}
-
-/** The player's marker-colour dot; `border` rings it in ink (the phone name-tag, UX-2). */
-export function PlayerDot({
-  id,
-  players,
-  size = 12,
-  border = false,
-}: {
-  id: string;
-  players: readonly PublicPlayer[];
-  size?: number;
-  border?: boolean;
-}): ReactNode {
-  return (
-    <Box
-      component="span"
-      sx={{
-        width: size,
-        height: size,
-        borderRadius: '50%',
-        flex: '0 0 auto',
-        backgroundColor: playerColor(id, players),
-        ...(border ? { border: `2px solid ${tokens.color.ink}` } : {}),
-      }}
-    />
-  );
-}
-
-/** Dot + name, inline — a player's marker label. */
-export function NameLabel({
-  id,
-  players,
-}: { id: string; players: readonly PublicPlayer[] }): ReactNode {
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.75,
-        fontWeight: 700,
-        fontSize: 13,
-      }}
-    >
-      <PlayerDot id={id} players={players} />
-      {nameOf(id, players)}
+    <Box>
+      <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.05 }}>
+        {text}
+      </Typography>
+      {note === undefined ? null : (
+        <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 17, mt: 1 }}>
+          {note}
+        </Typography>
+      )}
     </Box>
   );
 }
 
-/** A tappable name-tag chip — a candidate in a picker; `selected` fills it. */
+/** A big board prompt, with an optional line under it saying what the room is doing. It scales
+ * with the viewport (8.2, UX-1) so it reads across a room, clamped so it never gets tiny on a
+ * phone-mirrored board nor overflows a wide projector. `compact` once the answers or results
+ * below it are what the room reads. */
+export function Prompt({
+  text,
+  note,
+  compact = false,
+}: { text: string; note?: ReactNode; compact?: boolean }): ReactNode {
+  return (
+    <Box>
+      <Typography
+        variant="h2"
+        sx={{
+          fontSize: compact ? 'clamp(30px, 3.3vw, 60px)' : 'clamp(38px, 5vw, 88px)',
+          lineHeight: 1,
+          maxWidth: compact ? '40ch' : '27ch',
+        }}
+      >
+        {text}
+      </Typography>
+      {note === undefined ? null : (
+        <Typography
+          sx={{
+            fontSize: tvType.lead,
+            color: tokens.color.onTableSoft,
+            mt: 'clamp(8px, .9vw, 16px)',
+          }}
+        >
+          {note}
+        </Typography>
+      )}
+    </Box>
+  );
+}
+
+/** A board view's parts, stacked with board-scale space between them. */
+export function BoardStack({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 2.1vw, 46px)' }}>
+      {children}
+    </Box>
+  );
+}
+
+/** A tappable name, a candidate in a picker; `selected` fills it. Reads on the table and on a
+ * card alike, since it takes its ink from the ground. */
 function NameChip({
   id,
   players,
@@ -138,25 +104,38 @@ function NameChip({
   return (
     <Button
       onClick={onClick}
+      color="inherit"
+      aria-pressed={selected || undefined}
       sx={{
-        textTransform: 'none',
-        borderRadius: 999,
-        border: '1px solid #e6d9c1',
-        gap: 0.75,
-        minHeight: 44, // ≥44px tap target (8.2)
-        px: 1.75,
-        color: selected ? tokens.color.card : tokens.color.ink,
-        backgroundColor: selected ? tokens.color.ink : 'transparent',
-        '&:hover': { backgroundColor: selected ? tokens.color.ink : undefined },
+        justifyContent: 'flex-start',
+        minHeight: 52,
+        px: 1.25,
+        fontSize: 17,
+        lineHeight: 1.15,
+        textAlign: 'left',
+        overflowWrap: 'anywhere',
+        border: '1.5px solid color-mix(in srgb, currentColor 45%, transparent)',
+        ...(selected
+          ? {
+              color: tokens.color.ink,
+              backgroundColor: tokens.color.action,
+              borderColor: tokens.color.action,
+              '&:hover': { backgroundColor: tokens.color.action },
+            }
+          : {}),
       }}
     >
-      <PlayerDot id={id} players={players} size={11} />
-      {nameOf(id, players)}
+      <PlayerTag id={id} players={players} />
+      {selected ? (
+        <Box component="span" sx={{ ml: 'auto', pl: 0.5, display: 'inline-flex' }}>
+          <Icon name="check" />
+        </Box>
+      ) : null}
     </Button>
   );
 }
 
-/** A search field over name-tag chips; `selectedId` fills its chip. One tap → onPick. */
+/** A search field over the names; `selectedId` fills its name. One tap → onPick. */
 export function NamePicker({
   candidates,
   players,
@@ -172,14 +151,21 @@ export function NamePicker({
   const q = search.trim().toLowerCase();
   const shown = candidates.filter((id) => nameOf(id, players).toLowerCase().includes(q));
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <TextField
         label="Search names"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        size="small"
+        // Quieter than the names it filters: an outline in the ground's own ink.
+        sx={{
+          '& .MuiOutlinedInput-root': { color: 'inherit', backgroundColor: 'transparent' },
+          '& .MuiOutlinedInput-input': { py: 1.25 },
+          '& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'color-mix(in srgb, currentColor 45%, transparent)',
+          },
+        }}
       />
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1 }}>
         {shown.map((id) => (
           <NameChip
             key={id}
@@ -194,43 +180,7 @@ export function NamePicker({
   );
 }
 
-/** The teal "Round done" reveal pill. */
-function RoundDoneBadge(): ReactNode {
-  return (
-    <Box
-      component="span"
-      sx={{
-        alignSelf: 'flex-start',
-        fontSize: 11,
-        fontWeight: 800,
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-        px: 1.25,
-        py: 0.5,
-        borderRadius: 1,
-        backgroundColor: tokens.color.tealDeep,
-        color: '#fff',
-      }}
-    >
-      Round done
-    </Box>
-  );
-}
-
-/** Centered "You got N <unit>" personal score headline. */
-function ScoreHeadline({ value, unit }: { value: number; unit: string }): ReactNode {
-  return (
-    <Box sx={{ textAlign: 'center', mt: 1 }}>
-      <Typography sx={{ color: tokens.color.inkSoft, fontSize: 14 }}>You got</Typography>
-      <Typography variant="h2" sx={{ fontSize: 46 }}>
-        {value}
-      </Typography>
-      <Typography sx={{ color: tokens.color.inkSoft, fontSize: 14 }}>{unit}</Typography>
-    </Box>
-  );
-}
-
-/** A phone reveal screen: the "Round done" pill, the personal headline, then the
+/** A phone reveal screen: "Round done" with your own number on a card, then the
  * game's own breakdown (cards, a tally, …) as children. */
 export function PlayerResults({
   value,
@@ -238,10 +188,35 @@ export function PlayerResults({
   children,
 }: { value: number; unit: string; children: ReactNode }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, flex: 1 }}>
-      <RoundDoneBadge />
-      <ScoreHeadline value={value} unit={unit} />
-      <Box sx={{ mt: 1 }}>{children}</Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
+        <Box
+          sx={{
+            ...face,
+            flex: '0 0 auto',
+            minWidth: 84,
+            height: 116,
+            px: 1,
+            display: 'grid',
+            placeItems: 'center',
+            fontFamily: tokens.font.display,
+            fontWeight: 700,
+            fontSize: 72,
+            lineHeight: 1,
+          }}
+        >
+          {value}
+        </Box>
+        <Box>
+          <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.05 }}>
+            Round done
+          </Typography>
+          <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 18, mt: 0.5 }}>
+            You got {value} {unit}
+          </Typography>
+        </Box>
+      </Box>
+      {children}
     </Box>
   );
 }
@@ -270,57 +245,95 @@ export function gamePlayerView<V>(
   };
 }
 
-/** A ranked horizontal bar per player (votes/points); the leader in marker. */
+type TallyRow = { playerId: string; points: number };
+
+// Past this many rows a board tally splits into two columns, so a full room fits a TV.
+const ONE_COLUMN_MAX = 10;
+
+/** A ranked horizontal bar per player (votes/points); the leaders in the action blue. */
 export function TallyBars({
   rows,
   players,
-  height = 18,
+  board = false,
 }: {
-  rows: readonly { playerId: string; points: number }[];
+  rows: readonly TallyRow[];
   players: readonly PublicPlayer[];
-  height?: number;
+  /** Board scale, for the shared screen. */
+  board?: boolean;
 }): ReactNode {
   const ranked = [...rows].sort((a, b) => b.points - a.points);
   const max = Math.max(1, ...ranked.map((r) => r.points));
+  const split = board && ranked.length > ONE_COLUMN_MAX;
+  const half = split ? Math.ceil(ranked.length / 2) : ranked.length;
+  const columns = split ? [ranked.slice(0, half), ranked.slice(half)] : [ranked];
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-      {ranked.map((r) => {
-        const win = r.points === max && r.points > 0; // all tied leaders (F5 co-winners)
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: `repeat(${columns.length}, minmax(0, 1fr))`,
+        },
+        alignItems: 'start',
+        gap: 'clamp(8px, .8vw, 16px) clamp(24px, 3vw, 60px)',
+        fontSize: split ? tvType.body : board ? tvType.lead : 18,
+      }}
+    >
+      {columns.map((column) => (
+        <TallyColumn
+          key={column[0]?.playerId ?? 'empty'}
+          rows={column}
+          max={max}
+          players={players}
+          board={board}
+        />
+      ))}
+    </Box>
+  );
+}
+
+function TallyColumn({
+  rows,
+  max,
+  players,
+  board,
+}: {
+  rows: readonly TallyRow[];
+  max: number;
+  players: readonly PublicPlayer[];
+  board: boolean;
+}): ReactNode {
+  return (
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'fit-content(45%) minmax(0, 1fr) auto',
+        alignItems: 'center',
+        gap: board ? 'clamp(8px, .8vw, 16px) clamp(16px, 1.6vw, 32px)' : '10px 16px',
+      }}
+    >
+      {rows.map((r) => {
+        const win = r.points === max; // all tied leaders (F5 co-winners); max is at least 1
         return (
-          <Box key={r.playerId} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography
-              sx={{ fontFamily: tokens.font.display, fontWeight: 800, fontSize: 16, width: 96 }}
-            >
+          <Box key={r.playerId} sx={{ display: 'contents' }}>
+            <Box component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
               {nameOf(r.playerId, players)}
-            </Typography>
+            </Box>
             <Box
               sx={{
-                flex: 1,
-                height,
-                borderRadius: `${tokens.radius.card}px`,
-                backgroundColor: tokens.color.kraft2,
-                overflow: 'hidden',
+                height: '1.1em',
+                minWidth: 2,
+                width: `${(r.points / max) * 100}%`,
+                borderRadius: '3px',
+                backgroundColor: win ? tokens.color.action : tokens.color.tableLine,
               }}
-            >
-              <Box
-                sx={{
-                  height: '100%',
-                  width: `${(r.points / max) * 100}%`,
-                  backgroundColor: win ? tokens.color.marker : tokens.color.teal,
-                }}
-              />
-            </Box>
-            <Typography
-              sx={{
-                fontFamily: tokens.font.mono,
-                fontWeight: 700,
-                fontVariantNumeric: 'tabular-nums',
-                width: 24,
-                textAlign: 'right',
-              }}
+            />
+            <Box
+              component="span"
+              sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}
             >
               {r.points}
-            </Typography>
+            </Box>
           </Box>
         );
       })}

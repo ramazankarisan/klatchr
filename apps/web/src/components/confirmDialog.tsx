@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 
 /**
  * A confirm-before-you-act dialog for the host's destructive controls (Cycle 12, F7) —
- * End game, Change game, Leave & close room. Cancel is the safe default (autofocus); the
+ * End round, Change game, Leave & close room. Cancel is the safe default (autofocus); the
  * confirm button carries the action's weight (`danger` ⇒ red). `open={false}` renders nothing.
  */
 export function ConfirmDialog({
@@ -37,10 +37,15 @@ export function ConfirmDialog({
         <DialogContentText>{body}</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onCancel} color="inherit" autoFocus>
+        <Button onClick={onCancel} color="inherit" size="large" autoFocus>
           Cancel
         </Button>
-        <Button onClick={onConfirm} variant="contained" color={danger ? 'error' : 'primary'}>
+        <Button
+          onClick={onConfirm}
+          variant="contained"
+          size="large"
+          color={danger ? 'error' : 'primary'}
+        >
           {confirmLabel}
         </Button>
       </DialogActions>
@@ -67,13 +72,13 @@ export function confirmDialogFor(
       return {
         title: 'End this round?',
         body: 'This ends the current round and shows the standings.',
-        confirmLabel: 'End game',
+        confirmLabel: 'End round',
         danger: false,
         action: actions.end,
       };
     case 'change':
       return {
-        title: 'Switch games?',
+        title: 'Change game?',
         body: 'Pick a different game. Your question setup for this game is kept.',
         confirmLabel: 'Change game',
         danger: false,
@@ -82,7 +87,7 @@ export function confirmDialogFor(
     case 'leave':
       return {
         title: 'Close the room?',
-        body: `This ends the game and closes room ${code} for everyone. You'll go back to the start, where you can host again or join as a player.`,
+        body: `This ends the game and closes room ${code} for everyone. You’ll go back to the start, where you can host again or join as a player.`,
         confirmLabel: 'Close room',
         danger: true,
         action: actions.leave,
