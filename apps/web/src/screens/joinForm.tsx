@@ -1,28 +1,12 @@
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
+import { CodeCards } from '../components/cards.js';
+import { Icon } from '../components/icons.js';
 import { forgetJoinLink } from '../joinLink.js';
 import { tokens } from '../tokens.js';
 import { storedNick } from '../transport/factory.js';
 
 const column = { display: 'flex', flexDirection: 'column' } as const;
-
-function BackChevron(): ReactNode {
-  return (
-    <svg
-      aria-hidden="true"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M15 6l-6 6 6 6" />
-    </svg>
-  );
-}
 
 /** "Joining room CODE · Not this room?" (UX-2) — the code a link brought, with a way out. */
 function LinkedRoom({ code, onClear }: { code: string; onClear: () => void }): ReactNode {
@@ -30,34 +14,17 @@ function LinkedRoom({ code, onClear }: { code: string; onClear: () => void }): R
     <Box
       component="section"
       aria-label={`Joining room ${code}`}
-      sx={{
-        backgroundColor: tokens.color.card,
-        borderRadius: `${tokens.radius.control}px`,
-        p: '14px 16px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 1.5,
-        boxShadow: tokens.elevation.lift,
-      }}
+      sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1.5 }}
     >
-      <Box sx={{ ...column, gap: 0.25 }}>
-        <Typography sx={{ fontSize: 14, color: tokens.color.inkSoft }}>Joining room</Typography>
-        <Typography
-          sx={{
-            fontFamily: tokens.font.mono,
-            fontWeight: 700,
-            fontSize: 28,
-            letterSpacing: '0.12em',
-          }}
-        >
-          {code}
-        </Typography>
+      <Box sx={{ ...column, gap: 1 }}>
+        <Typography sx={{ fontWeight: 600 }}>Joining room</Typography>
+        <CodeCards code={code} size="form" />
       </Box>
       <Button
         variant="text"
+        color="inherit"
         onClick={onClear}
-        sx={{ minHeight: 44, textTransform: 'none', fontSize: 16, color: tokens.color.markerDeep }}
+        sx={{ fontSize: 16, textDecoration: 'underline', textUnderlineOffset: '.25em' }}
       >
         Not this room?
       </Button>
@@ -93,19 +60,19 @@ export function JoinForm({
         forgetJoinLink();
         onJoin(code, name.trim());
       }}
-      sx={{ ...column, gap: 2.5, maxWidth: 360 }}
+      sx={{ ...column, gap: 3, width: '100%', maxWidth: 420, mx: 'auto' }}
     >
       <Button
         variant="text"
         color="inherit"
         onClick={onBack}
-        startIcon={<BackChevron />}
-        sx={{ alignSelf: 'flex-start', minHeight: 44, textTransform: 'none', fontSize: 17, px: 1 }}
+        startIcon={<Icon name="back" />}
+        sx={{ alignSelf: 'flex-start', fontSize: 17, ml: -1 }}
       >
         Back
       </Button>
-      <Typography variant="h2" component="h1" sx={{ fontSize: 32 }}>
-        Grab a name-tag
+      <Typography variant="h2" component="h1" sx={{ fontSize: 44, lineHeight: 1 }}>
+        Join a room
       </Typography>
       {linked !== null ? (
         <LinkedRoom
@@ -122,6 +89,18 @@ export function JoinForm({
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           autoFocus
+          sx={{
+            '& input': {
+              fontFamily: tokens.font.display,
+              fontWeight: 700,
+              fontSize: 44,
+              lineHeight: 1,
+              height: 'auto',
+              py: 1.25,
+              letterSpacing: '.12em',
+            },
+          }}
+          helperText="It’s on the big screen."
           slotProps={{
             htmlInput: {
               maxLength: 4,
@@ -145,18 +124,14 @@ export function JoinForm({
         slotProps={{ htmlInput: { maxLength: 100, autoComplete: 'nickname' } }}
       />
       {resuming !== null ? (
-        <Typography sx={{ fontSize: 13, color: tokens.color.inkSoft }}>
+        <Typography sx={{ color: tokens.color.onTableSoft }}>
           Resuming as{' '}
-          <Box component="span" sx={{ fontWeight: 700, color: tokens.color.ink }}>
+          <Box component="span" sx={{ fontWeight: 700, color: tokens.color.onTable }}>
             {resuming}
-          </Box>{' '}
-          — your seat &amp; score are saved.
+          </Box>
+          . Your seat and score are saved.
         </Typography>
-      ) : (
-        <Typography sx={{ fontSize: 15, color: tokens.color.inkSoft, lineHeight: 1.4 }}>
-          The host’s screen shows the code. Opened a link? It’s filled in for you.
-        </Typography>
-      )}
+      ) : null}
       <Button
         type="submit"
         variant="contained"

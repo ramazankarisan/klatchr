@@ -39,7 +39,7 @@ describe('PromptSetEditor (Cycle 11)', () => {
     await user.click(screen.getByRole('button', { name: /warmups/i }));
     expect(screen.getByText('Q one?')).toBeTruthy();
     expect(changes.at(-1)).toEqual(['Q one?', 'Q two?']);
-    expect(screen.getByRole('button', { name: /warmups/i }).textContent).toContain('✓'); // marked added
+    expect(screen.getByRole('button', { name: /warmups/i, pressed: true })).toBeTruthy(); // marked added
 
     // Deep shares 'Q two?' with Warmups — only the genuinely new question is appended.
     await user.click(screen.getByRole('button', { name: /deep/i }));

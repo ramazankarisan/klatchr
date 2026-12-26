@@ -1,43 +1,53 @@
 /**
- * Design tokens — the single source in code for design.md's paper direction.
- * The MUI theme (theme.ts) maps these onto palette/typography; the paper-only
- * devices (tape, name-tags, index cards) read them directly via `sx`.
+ * Design tokens: the single source in code for design.md's "Face down" direction. A deep berry
+ * table with white playing cards on it. The MUI theme (theme.ts) maps these onto
+ * palette/typography; the card pieces (components/cards.tsx) read them directly via `sx`.
  */
 export const tokens = {
   color: {
-    kraft: '#F0E7D8',
-    kraft2: '#E7DCC8',
-    card: '#FBF6EC',
-    ink: '#2B2620',
-    inkSoft: '#5B5246', // UX-1: was #6B6154 — darkened so small secondary text on kraft passes AA
-    inkFaint: '#8C8274', // UX-1: dashed outlines / quiet control borders (non-text, ≥3:1 on kraft)
-    marker: '#E8623D',
-    markerDeep: '#C14A2B',
-    teal: '#2E8B7B',
-    tealDeep: '#23695D', // UX-1: small teal text and teal fills under white text (AA)
-    dymo: '#34302A',
-    bad: '#C0392B', // failure states only (error mark / outline) — never decorative
+    table: '#6A1039', // the ground of every screen
+    onTable: '#FFFFFF',
+    onTableSoft: '#F0D3DF', // secondary text on the table (AA)
+    tableLine: '#C08BA3', // outlines and rules on the table (non-text, ≥3:1)
+    tableDeep: '#4D0A29', // wells and tracks on the table
+    card: '#FFFFFF',
+    ink: '#3D0720', // text on a card, and on the action blue
+    inkSoft: '#75465A', // secondary text on a card (AA)
+    cardLine: '#DCC6D0', // outlines and rules on a card
+    cardWell: '#F7EEF2', // a quiet fill on a card
+    action: '#A9DCF2', // the primary button, the current pick, the leader. Nothing else.
+    actionDeep: '#8CCBE6', // its hover
+    good: '#0D6B5C', // a right guess, on a card only
+    bad: '#B3261E', // failure and destructive actions, on a card only
   },
-  players: ['#E8623D', '#E0A32E', '#2E8B7B', '#3E7CB1', '#8A5A83', '#6E7B3E', '#F2996E', '#55707A'],
+  /** Card-back colours. With the three patterns they make 24 different backs. */
+  backs: ['#C2255C', '#D9820B', '#2563C9', '#7A4BC2', '#0D7F6C', '#B8420F', '#4C7A1D', '#465A70'],
   font: {
-    display: '"Helvetica Neue", Arial, system-ui, sans-serif',
-    body: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-    hand: '"Bradley Hand", "Segoe Print", "Comic Sans MS", cursive',
-    mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+    display: '"Rokkitt", Rockwell, Georgia, serif',
+    body: '"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif',
   },
-  radius: { card: 6, control: 8, pill: 999 },
-  // design.md elevation: the paper lift on cards/tags, and the board panel.
-  elevation: {
-    lift: '1px 3px 6px rgba(43,38,32,.14)',
-    board: '0 22px 50px -30px rgba(43,38,32,.5)',
-  },
+  radius: { card: 10, control: 8 },
+  elevation: { card: '0 4px 12px rgba(42,3,21,.45)' },
 } as const;
 
-/** A stable marker color per player — by roster position, else hashed from id. */
-export function playerColor(id: string, roster: readonly { id: string }[]): string {
+/** A player's own card back: a colour and one of three patterns. */
+export interface Back {
+  color: string;
+  pattern: number;
+}
+
+const PATTERNS = 3;
+
+/** A stable card back per player, by roster position, else hashed from id. Colour and
+ * pattern both step per player, so neighbours differ in both and the first 24 backs are unique. */
+export function playerBack(id: string, roster: readonly { id: string }[]): Back {
   const pos = roster.findIndex((p) => p.id === id);
   const idx = pos >= 0 ? pos : hash(id);
-  return tokens.players[idx % tokens.players.length] ?? tokens.color.marker;
+  const n = tokens.backs.length;
+  return {
+    color: tokens.backs[idx % n] ?? tokens.backs[0],
+    pattern: idx % PATTERNS,
+  };
 }
 
 function hash(s: string): number {

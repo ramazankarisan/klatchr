@@ -1,122 +1,138 @@
 import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../components/board.js';
+import { CardBack } from '../components/cards.js';
 import { nameOf } from '../players.js';
-import { tokens } from '../tokens.js';
+import { playerBack, tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
-import { ProgressBar } from './progressBar.js';
 
 /**
  * "Who has acted" on the shared board (MLT vote progress, Guess Who answer/guess progress):
- * `N of M <verb>`, one progress bar, and a name chip per seated player — done with a teal
- * ✓, still going as a dashed "thinking…" chip. It shows only *who* has acted, never *what*
- * (the host view is the strictest redaction — no answer, guess or vote target is here).
+ * `N of M <verb>`, then a place at the table per seated player. A face-down card has landed for
+ * everyone who is done; an empty dashed place reads "thinking…". It shows only *who* has acted,
+ * never *what* (the host view is the strictest redaction: no answer, guess or vote is here).
  */
 
-function Check(): ReactNode {
-  return (
-    <svg
-      aria-hidden="true"
-      width="0.9em"
-      height="0.9em"
-      viewBox="0 0 24 24"
-      style={{ flex: '0 0 auto' }}
-      fill="none"
-      stroke={tokens.color.tealDeep}
-      strokeWidth={3}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+/** Card size by how many must fit: a handful across the board, fifty in rows. The `small`
+ * ones lie beside their names, to leave room for the answer cards. */
+function placeSize(total: number, small: boolean): string {
+  if (small) {
+    return 'clamp(6px, .5vw, 10px)';
+  }
+  if (total > 14) {
+    return 'clamp(9px, .8vw, 15px)';
+  }
+  return total > 8 ? 'clamp(12px, 1.1vw, 21px)' : 'clamp(16px, 1.75vw, 33px)';
 }
 
-/** A board-scale name chip (UX-1): a lifted card chip, or a dashed outline for someone the
- * room is still waiting on. Shared by the progress chips and the lobby roster. */
-export function BoardChip({
-  dashed = false,
-  dim = false,
-  children,
-}: { dashed?: boolean; dim?: boolean; children: ReactNode }): ReactNode {
+function Place({
+  id,
+  done,
+  size,
+  small,
+  players,
+}: {
+  id: string;
+  done: boolean;
+  size: string;
+  small: boolean;
+  players: readonly PublicPlayer[];
+}): ReactNode {
   return (
     <Box
+      component="li"
       sx={{
-        display: 'inline-flex',
+        display: 'flex',
+        flexDirection: small ? 'row' : 'column',
         alignItems: 'center',
-        gap: 1,
-        fontFamily: tokens.font.display,
-        fontWeight: 800,
-        fontSize: tvType.chip,
-        borderRadius: `${tokens.radius.control}px`,
-        px: 'clamp(12px, 1.2vw, 20px)',
-        py: 'clamp(6px, 0.7vw, 12px)',
-        opacity: dim ? 0.6 : 1,
-        ...(dashed
-          ? { border: `2px dashed ${tokens.color.inkFaint}`, color: tokens.color.inkSoft }
-          : {
-              backgroundColor: tokens.color.card,
-              boxShadow: tokens.elevation.lift,
-              border: '2px solid transparent',
-            }),
+        gap: small ? 1.25 : 1,
+        fontSize: size,
+        minWidth: '5em',
       }}
     >
-      {children}
+      {done ? (
+        <CardBack back={playerBack(id, players)} />
+      ) : (
+        <Box
+          component="span"
+          sx={{
+            width: '5em',
+            height: '7em',
+            borderRadius: '.6em',
+            border: `2px dashed ${tokens.color.tableLine}`,
+          }}
+        />
+      )}
+      <Box
+        component="span"
+        sx={{
+          fontSize: 'clamp(17px, 1.5vw, 26px)',
+          lineHeight: 1.15,
+          textAlign: small ? 'left' : 'center',
+          maxWidth: '8em',
+          overflowWrap: 'anywhere',
+        }}
+      >
+        <Box component="span" sx={{ display: 'block', fontWeight: 700 }}>
+          {nameOf(id, players)}
+        </Box>
+        {done ? null : (
+          <Box component="span" sx={{ color: tokens.color.onTableSoft }}>
+            thinking…
+          </Box>
+        )}
+      </Box>
     </Box>
   );
 }
 
-function ActedChip({ name, done }: { name: string; done: boolean }): ReactNode {
-  return (
-    <BoardChip dashed={!done}>
-      {done ? <Check /> : null}
-      <span>{name}</span>
-      {done ? null : (
-        <Box
-          component="span"
-          sx={{ fontFamily: tokens.font.body, fontWeight: 400, fontSize: '0.72em' }}
-        >
-          thinking…
-        </Box>
-      )}
-    </BoardChip>
-  );
-}
-
-/** Count, bar and chips all derive from the same two lists, so they can never disagree. */
+/** Count and places derive from the same two lists, so they can never disagree. */
 export function ActedProgress({
   ids,
   done,
   verb,
   players,
+  small = false,
 }: {
-  /** Everyone expected to act — the seated players, in roster order. */
+  /** Everyone expected to act: the seated players, in roster order. */
   ids: readonly string[];
   /** Who already has (from the host view). */
   done: readonly string[];
   verb: string;
   players: readonly PublicPlayer[];
+  small?: boolean;
 }): ReactNode {
   const count = ids.filter((id) => done.includes(id)).length;
-  const total = ids.length;
-  const label = `${count} of ${total} ${verb}`;
+  const size = placeSize(ids.length, small);
   return (
     <Box
       component="section"
       aria-label="Who has acted"
-      sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.2vw, 20px)', mt: 3 }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 1.4vw, 26px)' }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 1.6vw, 24px)' }}>
-        <Typography
-          sx={{ fontWeight: 800, fontSize: 'clamp(20px, 2vw, 34px)', whiteSpace: 'nowrap' }}
-        >
-          {label}
-        </Typography>
-        <ProgressBar done={count} total={total} label={label} height="clamp(12px, 1vw, 18px)" />
-      </Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(8px, 0.9vw, 14px)' }}>
+      <Typography sx={{ fontWeight: 700, fontSize: tvType.lead }}>
+        {`${count} of ${ids.length} ${verb}`}
+      </Typography>
+      <Box
+        component="ul"
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 'clamp(14px, 1.7vw, 32px)',
+          m: 0,
+          p: 0,
+          listStyle: 'none',
+        }}
+      >
         {ids.map((id) => (
-          <ActedChip key={id} name={nameOf(id, players)} done={done.includes(id)} />
+          <Place
+            key={id}
+            id={id}
+            done={done.includes(id)}
+            size={size}
+            small={small}
+            players={players}
+          />
         ))}
       </Box>
     </Box>

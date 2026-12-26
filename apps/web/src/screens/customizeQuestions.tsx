@@ -1,13 +1,14 @@
 import type { PromptPack } from '@klatchr/games';
 import { Box, Button } from '@mui/material';
 import { type ReactNode, useEffect, useState } from 'react';
+import { tvType } from '../components/board.js';
+import { Icon } from '../components/icons.js';
 import { PromptSetEditor } from '../games/PromptSetEditor.js';
-import { tokens } from '../tokens.js';
 import { rememberQuestions, storedQuestions } from '../transport/factory.js';
 
 /**
  * The optional "Customize questions" disclosure under the picked game (Cycle 11). Closed by
- * default — the one-tap path is untouched. Open it to pour in packs, delete, reorder, or add
+ * default — the one-tap path is untouched. Open it to add packs, delete, reorder, or add
  * your own; the working list is sent up as it changes and cached client-side. Self-contained:
  * the host screen remounts it with a `key` on the game id, so a game change resets it. The
  * editor stays mounted while collapsed (hidden), so opening and closing never loses the list.
@@ -41,16 +42,15 @@ export function CustomizeQuestions({
       <Button
         onClick={() => setOpen((v) => !v)}
         fullWidth
+        color="inherit"
         sx={{
-          textTransform: 'none',
           justifyContent: 'space-between',
-          color: tokens.color.ink,
-          backgroundColor: tokens.color.card,
-          border: '1px dashed #d8c8ac',
-          borderRadius: `${tokens.radius.control}px`,
-          px: 1.75,
-          py: 1.25,
-          fontSize: 14,
+          flexWrap: 'wrap',
+          columnGap: 2,
+          px: 0,
+          fontWeight: 400,
+          fontSize: tvType.body,
+          textAlign: 'left',
         }}
       >
         <Box component="span">
@@ -58,8 +58,11 @@ export function CustomizeQuestions({
             ? 'Using the built-in question bank'
             : `${count} custom ${count === 1 ? 'question' : 'questions'}`}
         </Box>
-        <Box component="span" sx={{ color: tokens.color.inkSoft, fontWeight: 700 }}>
-          {open ? 'Done ▴' : 'Customize ▾'}
+        <Box
+          component="span"
+          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontWeight: 700 }}
+        >
+          {open ? 'Done' : 'Customize'} <Icon name={open ? 'up' : 'down'} />
         </Box>
       </Button>
       <Box sx={{ mt: 1, display: open ? 'block' : 'none' }}>

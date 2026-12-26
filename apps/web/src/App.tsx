@@ -1,6 +1,6 @@
 import { Box, Button, Container, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { kraftBg } from './components/paper.js';
+import { CardBack, face, turnUp } from './components/cards.js';
 import { codeFromLocation, forgetJoinLink } from './joinLink.js';
 import { HostScreen } from './screens/HostScreen.js';
 import { PlayerScreen } from './screens/PlayerScreen.js';
@@ -22,26 +22,96 @@ type Screen =
 
 const column = { display: 'flex', flexDirection: 'column' } as const;
 
+// The landing's picture: a hand of the players' card backs, fanned, with the K turned up.
+const HAND = [-24, -8, 8, 24] as const;
+
+function Hand(): ReactNode {
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        position: 'relative',
+        fontSize: { xs: 25, md: 44 },
+        width: '13em',
+        height: '10em',
+        flex: '0 0 auto',
+        alignSelf: 'center',
+      }}
+    >
+      {HAND.map((angle, i) => {
+        const place = {
+          position: 'absolute',
+          left: '4em',
+          top: '1.4em',
+          transformOrigin: '50% 135%',
+          transform: `rotate(${angle}deg)`,
+        } as const;
+        return i < HAND.length - 1 ? (
+          <CardBack
+            key={angle}
+            back={{ color: tokens.backs[i + 1] ?? tokens.backs[0], pattern: i }}
+            sx={place}
+          />
+        ) : (
+          <Box key={angle} sx={place}>
+            <Box
+              sx={{
+                ...face,
+                ...turnUp(0),
+                width: '5em',
+                height: '7em',
+                borderRadius: '.6em',
+                display: 'grid',
+                placeItems: 'center',
+              }}
+            >
+              <Box
+                sx={{
+                  fontFamily: tokens.font.display,
+                  fontWeight: 700,
+                  fontSize: '5em',
+                  lineHeight: 1,
+                }}
+              >
+                K
+              </Box>
+            </Box>
+          </Box>
+        );
+      })}
+    </Box>
+  );
+}
+
 function Landing({ onHost, onJoin }: { onHost: () => void; onJoin: () => void }): ReactNode {
   return (
-    <Box sx={{ ...column, alignItems: 'flex-start', gap: 3 }}>
-      <Typography variant="h1" sx={{ fontSize: { xs: 44, sm: 64 } }}>
-        <Box component="span" sx={{ color: tokens.color.marker }}>
-          K
+    <Box
+      sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row-reverse' },
+        alignItems: { xs: 'stretch', md: 'center' },
+        justifyContent: { xs: 'center', md: 'space-between' },
+        gap: { xs: 5, md: 6 },
+      }}
+    >
+      <Hand />
+      <Box sx={{ ...column, gap: 3 }}>
+        <Typography variant="h1" sx={{ fontSize: { xs: 72, md: 128 }, lineHeight: 0.85 }}>
+          Klatchr
+        </Typography>
+        <Typography sx={{ fontSize: { xs: 19, md: 24 }, lineHeight: 1.4, maxWidth: '32ch' }}>
+          Party games for a room of colleagues. One shared screen, and everyone plays from their
+          phone.
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+          <Button variant="contained" size="large" onClick={onHost} sx={{ px: 3.5 }}>
+            Host a room
+          </Button>
+          <Button variant="outlined" size="large" color="inherit" onClick={onJoin} sx={{ px: 3.5 }}>
+            Join a room
+          </Button>
         </Box>
-        latchr
-      </Typography>
-      <Typography sx={{ fontSize: 19, color: tokens.color.inkSoft, maxWidth: '46ch' }}>
-        Icebreaker games for the room. A host opens a board on the shared screen; everyone joins
-        from their phone with a four-letter code.
-      </Typography>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
-        <Button variant="contained" size="large" onClick={onHost}>
-          Host a room
-        </Button>
-        <Button variant="outlined" size="large" color="inherit" onClick={onJoin}>
-          Join a room
-        </Button>
       </Box>
     </Box>
   );
@@ -76,13 +146,13 @@ export function App(): ReactNode {
     leave({ mode: 'landing' });
   };
 
-  // Landing/join are narrow forms (a phone-sized container); the host board and the
+  // Landing and join share one container; the host board and the
   // player surface own their own width and fill the viewport (8.2 — no `lg` cap that
   // shrank the board on a TV and pinned the player to a fake-phone column).
   if (screen.mode === 'landing' || screen.mode === 'join') {
     return (
-      <Box sx={{ ...kraftBg, minHeight: '100dvh' }}>
-        <Container maxWidth="sm" sx={{ py: { xs: 4, sm: 6 } }}>
+      <Box sx={{ minHeight: '100dvh', display: 'flex' }}>
+        <Container maxWidth="lg" sx={{ ...column, py: { xs: 3, sm: 6 } }}>
           {screen.mode === 'landing' ? (
             <Landing
               onHost={() => {
@@ -109,17 +179,15 @@ export function App(): ReactNode {
   }
 
   return (
-    <Box sx={{ ...kraftBg, minHeight: '100dvh' }}>
+    <>
       {screen.mode === 'host' ? (
-        <Box sx={{ px: { xs: 2, sm: 3, md: 4 }, py: { xs: 3, sm: 5 } }}>
-          <HostScreen transport={screen.transport} onExit={toLanding} />
-        </Box>
+        <HostScreen transport={screen.transport} onExit={toLanding} />
       ) : (
         <PlayerScreen
           transport={screen.transport}
           onExit={() => leave({ mode: 'join', linkedCode: null })}
         />
       )}
-    </Box>
+    </>
   );
 }

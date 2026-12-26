@@ -16,7 +16,7 @@ from two or three phones.
 <!-- screenshots: docs/screenshots/ -->
 | Shared screen | Phone |
 | --- | --- |
-| ![The host board in the lobby: room code, join link and who has joined](docs/screenshots/tv-lobby.png) | ![A phone in the waiting room: name-tag, the upcoming game and how to play](docs/screenshots/phone-lobby.png) |
+| ![The host board in the lobby: room code, join link and who has joined](docs/screenshots/tv-lobby.png) | ![A phone in the waiting room: your card back and name, the upcoming game and how to play](docs/screenshots/phone-lobby.png) |
 | ![The host board mid-round: who has answered so far](docs/screenshots/tv-answering.png) | ![A phone after answering: a count of who has answered](docs/screenshots/phone-answered.png) |
 
 ## The games

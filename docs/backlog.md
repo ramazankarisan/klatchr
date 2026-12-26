@@ -14,8 +14,8 @@ a new plan; remove an item once a plan picks it up.
 - **Phones show who is still thinking.** Today the player views carry counts only
   ("3 of 5 answered"). Showing names is a deliberate widening of `view()` for players —
   View-only applies: redaction tests first, and the host view stays as it is.
-- **Dark mode.** The paper palette is warm-light only (`design.md`); a dark variant
-  needs its own sketch and token set.
+- **Light variant.** The berry table is one fixed look (`design.md`). A washed-out projector may
+  want a paler ground, which needs its own sketch and token set.
 
 ## Operations
 

@@ -249,3 +249,24 @@ room, phone after answering, and the TV lobby's how-to-play card). No new tokens
 - **Tokens in code.** `tokens.elevation.lift` and `tokens.elevation.board` (the table's
   values) replace every copy of those shadow literals in `apps/web`.
 
+
+## plan-17: Face down (chosen 2026-12-26)
+
+The whole look is replaced. The owner asked for every project to stop looking AI-generated (the
+most used colours, layouts and wording), with big changes welcome, no behaviour change and little
+animation. Three directions were sketched on real screens
+([design directions](https://claude.ai/artifact/3TukMQ9UzVm7UDBCezNEVQ)): A, the room as a coffee
+table; B, a colour block per person; C, answers as playing cards. The owner picked **C**.
+
+- **Out:** kraft paper with grain, the rust accent, index cards, tape, the "Said it" and "Most
+  likely" stamps, the label-maker code, mono, small capitals above headings, pills.
+- **In:** the berry table, white face-up cards, patterned card backs per player, one action blue,
+  Rokkitt and Hanken Grotesk (self-hosted). See `design.md` for the tokens and rules.
+- **Layout.** The board fills the screen with its controls in a bar that stays on the bottom edge. The lobby roster
+  moved from the right column to under the room code. The standings sit beside the round's result instead of
+  below it. On the board, the places at the table replace the progress bar; the phone keeps its bar.
+- **Wording.** "Tape it up" is "Send answer", "Grab a name-tag" is "Join a room", "Choose tonight's
+  game" is "Pick a game", "Tap to name who said it" is "Choose who wrote it", "And the authors
+  are…" is "Who wrote what", "That's a wrap!" is "Round over". Dashes are gone from UI copy.
+- **Vote note.** "Nobody sees your pick until the reveal" is now "Votes are secret", since the
+  reveal shows counts only.

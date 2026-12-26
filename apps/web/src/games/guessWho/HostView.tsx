@@ -1,64 +1,79 @@
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
-import { IndexCard, Stamp } from '../../components/paper.js';
-import { nameOf } from '../../players.js';
-import { playerColor, tokens } from '../../tokens.js';
+import { tvType } from '../../components/board.js';
+import { PlayerTag, face, turnUp } from '../../components/cards.js';
+import { tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
 import { ActedProgress } from '../progressChips.js';
-import { HostKicker, Prompt, actedIds, gameHostView, seatedIds } from '../viewKit.js';
+import { BoardStack, Prompt, actedIds, gameHostView, seatedIds } from '../viewKit.js';
 import { type GuessHostView, type RevealView, asHostView } from './frames.js';
 
-const cardLabel = (i: number): string => `Card ${String.fromCharCode(65 + i)}`;
+/** One answer, face up, with an optional line at its foot. */
+function AnswerCard({
+  text,
+  order,
+  children,
+}: { text: string; order: number; children?: ReactNode }): ReactNode {
+  return (
+    <Box
+      component="li"
+      sx={{
+        ...face,
+        ...turnUp(order),
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: children === undefined ? 'center' : 'space-between',
+        gap: 'clamp(12px, 1.1vw, 20px)',
+        minHeight: 'clamp(110px, 8.5vw, 170px)',
+        p: 'clamp(16px, 1.5vw, 28px)',
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          fontFamily: tokens.font.display,
+          fontWeight: 700,
+          fontSize: 'clamp(24px, 2.4vw, 46px)',
+          lineHeight: 1.08,
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {text}
+      </Box>
+      {children}
+    </Box>
+  );
+}
 
-/** The answer cards as a labelled list, so "what is on a card" is queryable on its own —
- * apart from the progress chips' names, which say who has acted, never who wrote what. */
-function CardGrid({ mt, children }: { mt: number; children: ReactNode }): ReactNode {
+/** Columns that deal `n` cards into full rows, or as near as it gets. */
+function columnsFor(n: number): number {
+  if (n <= 6) {
+    return n === 4 ? 4 : 3;
+  }
+  return n <= 8 ? 4 : n <= 10 ? 5 : 6;
+}
+
+/** The answer cards as a labelled list, so "what is on a card" is queryable on its own,
+ * apart from the progress places' names, which say who has acted, never who wrote what. */
+function CardGrid({ columns, children }: { columns: number; children: ReactNode }): ReactNode {
   return (
     <Box
       component="ul"
       aria-label="Answer cards"
       sx={{
         listStyle: 'none',
+        m: 0,
         p: 0,
-        mb: 0,
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(clamp(220px, 18vw, 340px), 1fr))',
-        gap: 'clamp(20px, 2vw, 36px)',
-        mt,
+        gridTemplateColumns: {
+          xs: 'repeat(auto-fill, minmax(200px, 1fr))',
+          md: `repeat(${columns}, minmax(0, 1fr))`,
+        },
+        gap: 'clamp(14px, 1.5vw, 28px)',
       }}
     >
       {children}
     </Box>
-  );
-}
-
-function AnswerText({ text }: { text: string }): ReactNode {
-  return (
-    <Typography sx={{ fontSize: 'clamp(18px, 1.7vw, 30px)', fontWeight: 600 }}>{text}</Typography>
-  );
-}
-
-function GuessCards({ cards }: { cards: GuessHostView['cards'] }): ReactNode {
-  return (
-    <CardGrid mt={4}>
-      {cards.map((card, i) => (
-        <Box component="li" key={card.id}>
-          <IndexCard>
-            <Typography
-              sx={{
-                fontFamily: tokens.font.mono,
-                fontSize: 'clamp(13px, 1.1vw, 18px)',
-                color: tokens.color.markerDeep,
-                fontWeight: 700,
-              }}
-            >
-              {cardLabel(i)}
-            </Typography>
-            <AnswerText text={card.text} />
-          </IndexCard>
-        </Box>
-      ))}
-    </CardGrid>
   );
 }
 
@@ -67,77 +82,64 @@ function RevealCards({
   players,
 }: { cards: RevealView['cards']; players: readonly PublicPlayer[] }): ReactNode {
   return (
-    <CardGrid mt={1}>
-      {cards.map((card) => (
-        <Box component="li" key={card.id}>
-          <IndexCard>
-            <Stamp />
-            <AnswerText text={card.text} />
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                mt: 'auto',
-                color: tokens.color.tealDeep,
-                fontWeight: 800,
-                fontSize: 'clamp(15px, 1.4vw, 24px)',
-              }}
-            >
-              <Box
-                component="span"
-                sx={{
-                  width: '0.8em',
-                  height: '0.8em',
-                  borderRadius: '50%',
-                  backgroundColor: playerColor(card.authorId, players),
-                }}
-              />
-              {nameOf(card.authorId, players)}
-            </Box>
-          </IndexCard>
-        </Box>
+    <CardGrid columns={3}>
+      {cards.map((card, i) => (
+        <AnswerCard key={card.id} text={card.text} order={i}>
+          <Box component="span" sx={{ fontSize: tvType.lead }}>
+            <PlayerTag id={card.authorId} players={players} />
+          </Box>
+        </AnswerCard>
       ))}
     </CardGrid>
   );
 }
 
-// The round's scores are no longer drawn here: the platform's one ranked standings table
-// (this round + total, UX-1) sits under the reveal on the SCORES screen.
+function GuessBoard({
+  v,
+  players,
+}: { v: GuessHostView; players: readonly PublicPlayer[] }): ReactNode {
+  return (
+    <BoardStack>
+      <Prompt text={v.prompt} note="Guess who wrote each card, on your phone" compact />
+      <CardGrid columns={columnsFor(v.cards.length)}>
+        {v.cards.map((card, i) => (
+          <AnswerCard key={card.id} text={card.text} order={i} />
+        ))}
+      </CardGrid>
+      <ActedProgress
+        ids={seatedIds(players)}
+        done={actedIds(v.guessed)}
+        verb="have guessed"
+        players={players}
+        small
+      />
+    </BoardStack>
+  );
+}
+
+// The round's scores are not drawn here: the platform's one ranked standings table
+// (this round + total, UX-1) sits beside the reveal on the SCORES screen.
 export const HostView = gameHostView(asHostView, (v, players) => {
   if (v.phase === 'collect') {
     return (
-      <Box>
-        <HostKicker>Everyone’s writing an answer</HostKicker>
-        <Prompt text={v.prompt} />
+      <BoardStack>
+        <Prompt text={v.prompt} note="Write your answer on your phone" />
         <ActedProgress
           ids={seatedIds(players)}
           done={actedIds(v.submitted)}
           verb="answered"
           players={players}
         />
-      </Box>
+      </BoardStack>
     );
   }
   if (v.phase === 'guess') {
-    return (
-      <Box>
-        <HostKicker>Guess who said it — on your phones</HostKicker>
-        <Prompt text={v.prompt} />
-        <ActedProgress
-          ids={seatedIds(players)}
-          done={actedIds(v.guessed)}
-          verb="have guessed"
-          players={players}
-        />
-        <GuessCards cards={v.cards} />
-      </Box>
-    );
+    return <GuessBoard v={v} players={players} />;
   }
   return (
-    <Box>
-      <HostKicker>And the authors are…</HostKicker>
+    <BoardStack>
+      <Prompt text={v.prompt} note="Who wrote what" compact />
       <RevealCards cards={v.cards} players={players} />
-    </Box>
+    </BoardStack>
   );
 });

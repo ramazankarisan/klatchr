@@ -108,8 +108,8 @@ async function joinAllPlayers(browser: Browser, code: string): Promise<(name: st
 
 async function submitAnswer(page: Page, text: string): Promise<void> {
   await page.getByLabel('Your answer').fill(text);
-  await page.getByRole('button', { name: 'Tape it up' }).click();
-  await expect(page.getByText(/Answer taped up/)).toBeVisible();
+  await page.getByRole('button', { name: 'Send answer' }).click();
+  await expect(page.getByText(/Your answer is in/)).toBeVisible();
 }
 
 /** Assert the board auto-resumed onto its own room after a reload (same code,
@@ -167,9 +167,9 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   const adalyn = phone('Adalyn');
   await adalyn.goto('/'); // closes the socket; the server holds the slot for the grace window
   await fillJoin(adalyn, host.code, 'Adalyn');
-  // Resumed the same slot: her taped-up answer survives and she is NOT a fresh
+  // Resumed the same slot: her answer survives and she is NOT a fresh
   // mid-round spectator (a failed resume would seat her anew and bench her).
-  await expect(adalyn.getByText(/Answer taped up/)).toBeVisible();
+  await expect(adalyn.getByText(/Your answer is in/)).toBeVisible();
   await expect(adalyn.getByText(/up next round/)).toHaveCount(0);
   await expect(host.page.getByText(/3 of 3 answered/)).toBeVisible(); // still 3, no 4th seat
 
@@ -187,11 +187,10 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   await expect(cyrus.getByText('Adalyn')).toHaveCount(0);
   await expect(cyrus.getByText('Bowen')).toHaveCount(0);
   await expect(cyrus.getByText(/Round done/)).toHaveCount(0);
-  // "Standings" is reveal-only (the phrase "said it" is not — it is in the guess
-  // kicker "Guess who said it" and the "name who said it" button).
+  // "Standings" and the "Who wrote what" are reveal-only.
   await expect(host.page.getByText('Standings')).toHaveCount(0);
   // UX-1: the board names who has *guessed* in its labelled progress region — so the page
-  // text outside that region must carry no player name at all, and no "Said it" stamp.
+  // text outside that region must carry no player name at all, and no "Who wrote what".
   const hostCards = host.page.getByRole('list', { name: 'Answer cards' });
   await expect(hostCards.getByRole('listitem')).toHaveCount(3);
   await expect(host.page.getByRole('region', { name: 'Who has acted' })).toBeVisible();
@@ -204,11 +203,11 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   for (const p of PLAYERS) {
     expect(outsideProgress).not.toContain(p.name);
   }
-  await expect(host.page.getByText('Said it', { exact: true })).toHaveCount(0);
+  await expect(host.page.getByText('Who wrote what')).toHaveCount(0);
 
   // Exercise the real guess input over the socket: Adalyn names one card.
   await adalyn
-    .getByRole('button', { name: /Tap to name who said it/ })
+    .getByRole('button', { name: /Choose who wrote it/ })
     .first()
     .click();
   await adalyn.getByLabel('Search names').fill('Cyrus');
@@ -269,9 +268,9 @@ test('a dropped socket heals itself with a reconnecting indicator (7.2)', async 
   await adalynWs?.drop();
   await expect(adalyn.getByText(/Reconnecting/i)).toBeVisible();
   // No re-join: the transport reconnects itself and resumes the same slot, so her
-  // taped answer survives and the indicator clears.
+  // answer survives and the indicator clears.
   await expect(adalyn.getByText(/Reconnecting/i)).toHaveCount(0, { timeout: 20_000 });
-  await expect(adalyn.getByText(/Answer taped up/)).toBeVisible();
+  await expect(adalyn.getByText(/Your answer is in/)).toBeVisible();
 
   // --- the host board's socket drops: it reconnects via resumeHost (7.1), room intact ---
   await hostWs?.drop();
@@ -300,7 +299,7 @@ test('a mistyped room code shows a recover card, never an endless spinner (8.1)'
 
   // The way back returns to the join form, ready for another code.
   await page.getByRole('button', { name: /try another code/i }).click();
-  await expect(page.getByRole('heading', { name: /grab a name-tag/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /join a room/i })).toBeVisible();
 });
 
 /**
@@ -326,7 +325,7 @@ test('a player opening /<code> lands on the join form with the code filled in (U
 
   await page.getByRole('button', { name: 'Leave room' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Leave room' }).click();
-  await expect(page.getByRole('heading', { name: /grab a name-tag/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /join a room/i })).toBeVisible();
   await expect(host.page.getByText('Adalyn', { exact: true })).toHaveCount(0);
 });
 
@@ -362,21 +361,21 @@ test('a skipper still guesses, the board keeps a running tally, and the host can
   await host.page.getByRole('button', { name: STEP.start }).click();
   await expect(host.page.getByText(/round 1/i)).toBeVisible(); // round counter on the board
 
-  // Two answer; Cyrus skips — no card taped, but he'll still guess.
+  // Two answer; Cyrus skips — no card down, but he'll still guess.
   await submitAnswer(phone('Adalyn'), PLAYERS[0].secret);
   await submitAnswer(phone('Bowen'), PLAYERS[1].secret);
   await phone('Cyrus')
-    .getByRole('button', { name: /skip — i.ll just guess/i })
+    .getByRole('button', { name: /skip, i.ll just guess/i })
     .click();
   await expect(phone('Cyrus').getByText(/skipped/i)).toBeVisible();
-  // B4: skip is a real event now — the host counts the skipper as done (no card taped).
+  // B4: skip is a real event now — the host counts the skipper as done (no card down).
   await expect(host.page.getByText(/3 of 3 answered/)).toBeVisible();
 
-  // Show the cards → the skipper can still name authors on the two taped answers.
+  // Show the cards → the skipper can still name authors on the two answers.
   await host.page.getByRole('button', { name: STEP.show }).click();
   await expect(
     phone('Cyrus')
-      .getByRole('button', { name: /tap to name/i })
+      .getByRole('button', { name: /choose who wrote it/i })
       .first(),
   ).toBeVisible();
 
@@ -389,7 +388,7 @@ test('a skipper still guesses, the board keeps a running tally, and the host can
     .getByRole('dialog')
     .getByRole('button', { name: /change game/i })
     .click(); // confirm
-  await expect(host.page.getByText(/choose tonight.s game/i)).toBeVisible();
+  await expect(host.page.getByText('Pick a game', { exact: true })).toBeVisible();
 });
 
 /**
@@ -412,20 +411,20 @@ test('host ends a round mid-play → the player sees game-over and the host can 
   ).toBeVisible(); // mid-vote
 
   // Host aborts mid-vote (nobody voted yet) — confirming the dialog.
-  await host.page.getByRole('button', { name: /end game/i }).click();
+  await host.page.getByRole('button', { name: /end round/i }).click();
   await host.page
     .getByRole('dialog')
-    .getByRole('button', { name: /end game/i })
+    .getByRole('button', { name: /end round/i })
     .click();
 
-  // The player no longer sits on the vote form — it's a wrap, with the overall standings.
-  await expect(phone('Adalyn').getByText(/that.s a wrap/i)).toBeVisible();
+  // The player no longer sits on the vote form — the round is over, with the overall standings.
+  await expect(phone('Adalyn').getByText(/round over/i)).toBeVisible();
   await expect(phone('Adalyn').getByText(/overall/i)).toBeVisible();
 
   // The host control recovered to a working "New round" (not a rejected stale step).
   await expect(host.page.getByRole('button', { name: /new round/i })).toBeVisible();
   await host.page.getByRole('button', { name: /new round/i }).click();
-  await expect(host.page.getByText(/everyone.s voting/i)).toBeVisible(); // a fresh round ran
+  await expect(host.page.getByText(/vote on your phone/i)).toBeVisible(); // a fresh round ran
 });
 
 /**
@@ -455,10 +454,10 @@ test('host-authored questions drive the round and rotate without repeats (11)', 
   await expect(host.page.getByText('QQPROMPT beta?')).toHaveCount(0); // beta is next round, not now
 
   // --- abort → new round → round 2 uses the SECOND question (walked, no repeat) ---
-  await host.page.getByRole('button', { name: /end game/i }).click();
+  await host.page.getByRole('button', { name: /end round/i }).click();
   await host.page
     .getByRole('dialog')
-    .getByRole('button', { name: /end game/i })
+    .getByRole('button', { name: /end round/i })
     .click(); // confirm
   await host.page.getByRole('button', { name: /new round/i }).click();
   await expect(host.page.getByText('QQPROMPT beta?')).toBeVisible();
@@ -549,11 +548,11 @@ test('a round-4 MLT reload mid-vote resumes the same seat, session intact (L5)',
 
   // Resumed the same seat: she is voting again (not benched as a mid-round spectator),
   // her round-4 vote survived, and the session rode through — still round 4, three seats.
-  await expect(adalyn.getByText(/tap a name/i)).toBeVisible();
+  await expect(adalyn.getByText(/tap another name/i)).toBeVisible();
   await expect(adalyn.getByText(/up next round/i)).toHaveCount(0);
   await expect(adalyn.getByText(/voted for/i)).toBeVisible(); // her vote is intact
   await expect(host.page.getByText(/round 4/i)).toBeVisible();
-  await expect(host.page.getByText(/everyone.s voting/i)).toBeVisible();
+  await expect(host.page.getByText(/vote on your phone/i)).toBeVisible();
 });
 
 /**
@@ -584,7 +583,7 @@ test('a host reload mid-guess resumes the live round, phones unaffected (L5)', a
   // The phones never noticed: a player can still name an author over the live socket.
   await expect(
     phone('Cyrus')
-      .getByRole('button', { name: /tap to name/i })
+      .getByRole('button', { name: /choose who wrote it/i })
       .first(),
   ).toBeVisible();
 });

@@ -49,10 +49,10 @@ describe('phone waiting room (UX-2)', () => {
   it('says you are in, with the game up next and how it plays', () => {
     renderPhone(frame({}));
     expect(
-      screen.getByRole('heading', { name: 'You’re in! Waiting for the host to start.' }),
+      screen.getByRole('heading', { name: 'You’re in. Waiting for the host to start.' }),
     ).toBeTruthy();
     const howTo = screen.getByRole('region', { name: 'How to play Guess Who Said It' });
-    expect(within(howTo).getByText(/up next/i)).toBeTruthy();
+    expect(within(howTo).getByText(/next up/i)).toBeTruthy();
     expect(within(howTo).getAllByRole('listitem')).toHaveLength(3);
   });
 
@@ -62,7 +62,7 @@ describe('phone waiting room (UX-2)', () => {
     expect(screen.queryByRole('region', { name: /how to play/i })).toBeNull();
   });
 
-  it('lists who is in the room, you marked, plus your name-tag and the lock-safe note', () => {
+  it('lists who is in the room, you marked, plus your card and the lock-safe note', () => {
     renderPhone(frame({}));
     const room = screen.getByRole('region', { name: 'In the room' });
     expect(within(room).getByText('In the room (3)')).toBeTruthy();
@@ -70,8 +70,8 @@ describe('phone waiting room (UX-2)', () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent);
     expect(names).toEqual(['Ada', 'Dana (you)', 'Cyrus']);
-    expect(screen.getByText('Dana')).toBeTruthy(); // the name-tag
-    expect(screen.getByText(/lock your phone; your seat waits 3 minutes/i)).toBeTruthy();
+    expect(screen.getByText('Dana')).toBeTruthy(); // your own card
+    expect(screen.getByText(/lock your phone, and your seat waits 3 minutes/i)).toBeTruthy();
   });
 
   it('Leave room confirms, then sends leave and exits', async () => {
@@ -108,10 +108,12 @@ describe('phone waiting room (UX-2)', () => {
     localStorage.clear();
   });
 
-  it('keeps the header: the room code on tape and the game label', () => {
+  it('keeps the room code in the header, and names the game once, as what is next', () => {
     renderPhone(frame({}));
     expect(screen.getByLabelText('room code WXYZ')).toBeTruthy();
-    expect(screen.getAllByText('Guess Who Said It').length).toBeGreaterThanOrEqual(2); // label + up next
+    expect(screen.getAllByText(/Guess Who Said It/).map((e) => e.textContent)).toEqual([
+      'Next up: Guess Who Said It',
+    ]);
   });
 
   it('cancelling the leave keeps your seat', async () => {
@@ -136,7 +138,7 @@ describe('how to play on the TV lobby (UX-2)', () => {
     );
     const card = screen.getByRole('region', { name: 'How to play Guess Who Said It' });
     expect(
-      within(card).getByRole('heading', { name: /how to play · guess who said it/i }),
+      within(card).getByRole('heading', { name: /how to play guess who said it/i }),
     ).toBeTruthy();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
   });

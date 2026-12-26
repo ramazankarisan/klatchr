@@ -39,13 +39,15 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     expect(screen.getByText(/round 3/i)).toBeTruthy();
   });
 
-  it('offers "End game" mid-round and confirms before sending endGame (F7)', async () => {
+  it('offers "End round" mid-round and confirms before sending endGame (F7)', async () => {
     const user = userEvent.setup();
     const t = new FrameTransport(frame({ phase: 'IN_GAME' }));
     render(withTheme(<HostScreen transport={t} onExit={() => {}} />));
-    await user.click(screen.getByRole('button', { name: /end game/i })); // opens the confirm
+    await user.click(screen.getByRole('button', { name: /end round/i })); // opens the confirm
     expect(t.sent).not.toContainEqual({ type: 'endGame' }); // nothing sent until confirmed
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /end game/i }));
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /end round/i }),
+    );
     expect(t.sent).toContainEqual({ type: 'endGame' });
   });
 
@@ -70,7 +72,7 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: /change game/i }),
     );
-    expect(await screen.findByText(/choose tonight.s game/i)).toBeTruthy();
+    expect(await screen.findByText('Pick a game')).toBeTruthy();
   });
 
   it('the player phone shows the round and its session rank', () => {
@@ -105,7 +107,7 @@ describe('session UI — round, standings, and the host exits (10)', () => {
       }),
     );
     render(withTheme(<PlayerScreen transport={t} onExit={() => {}} />));
-    expect(screen.getByText(/that.s a wrap/i)).toBeTruthy();
+    expect(screen.getByText(/round over/i)).toBeTruthy();
     expect(screen.getByText(/overall/i)).toBeTruthy(); // the cumulative standings
   });
 

@@ -1,9 +1,10 @@
 import type { Score } from '@klatchr/core';
 import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { nameOf } from '../players.js';
-import { playerColor, tokens } from '../tokens.js';
+import { tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
+import { tvType } from './board.js';
+import { PlayerTag } from './cards.js';
 
 /**
  * The one ranking rule for every standings view, board and phone alike: competition ranking
@@ -22,10 +23,13 @@ function ranked<T>(
   }));
 }
 
+/** A leading row, on the phone and the board alike. */
+const leader = { backgroundColor: tokens.color.action, color: tokens.color.ink } as const;
+
 /**
- * Cumulative session standings (S6): a ranked list of `sessionScores`, the leader
- * in marker. Non-secret (past revealed rounds only), so it shows on the board's
- * round result and its final game-over screen. Names use font.display bold (8.2).
+ * Cumulative session standings (S6): a ranked list of `sessionScores`, the
+ * leaders in the action blue. Non-secret (past revealed rounds only), so it shows on the board's
+ * round result and its final game-over screen.
  */
 export function SessionStandings({
   scores,
@@ -46,67 +50,35 @@ export function SessionStandings({
   );
   return (
     <Box>
-      <Typography
-        variant="overline"
-        sx={{ color: tokens.color.markerDeep, display: 'block', mb: 1 }}
-      >
+      <Typography variant="h3" component="h2" sx={{ fontSize: 24, mb: 1 }}>
         {title}
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        {rows.map(({ row: s, rank, lead }) => {
-          return (
-            <Box
-              key={s.playerId}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.5,
-                p: '8px 12px',
-                borderRadius: `${tokens.radius.card}px`,
-                backgroundColor: tokens.color.card,
-                border: `1px solid ${lead ? tokens.color.marker : '#eaddc6'}`,
-                boxShadow: lead
-                  ? `0 0 0 1px ${tokens.color.marker}, ${tokens.elevation.lift}`
-                  : tokens.elevation.lift,
-              }}
-            >
-              <Typography
-                sx={{
-                  fontFamily: tokens.font.mono,
-                  fontWeight: 700,
-                  color: tokens.color.inkSoft,
-                  width: 22,
-                  textAlign: 'right',
-                }}
-              >
-                {rank}
-              </Typography>
-              <Box
-                component="span"
-                sx={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: '50%',
-                  flex: '0 0 auto',
-                  backgroundColor: playerColor(s.playerId, players),
-                }}
-              />
-              <Typography sx={{ fontFamily: tokens.font.display, fontWeight: 800 }}>
-                {nameOf(s.playerId, players)}
-              </Typography>
-              <Typography
-                sx={{
-                  ml: 'auto',
-                  fontFamily: tokens.font.mono,
-                  fontWeight: 700,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                {s.points}
-              </Typography>
+      <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', fontSize: 18 }}>
+        {rows.map(({ row: s, rank, lead }) => (
+          <Box
+            component="li"
+            key={s.playerId}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              p: '10px 12px',
+              borderTop: `1px solid ${tokens.color.tableLine}`,
+              ...(lead ? leader : {}),
+            }}
+          >
+            <Box component="span" sx={{ minWidth: 20, fontVariantNumeric: 'tabular-nums' }}>
+              {rank}
             </Box>
-          );
-        })}
+            <PlayerTag id={s.playerId} players={players} />
+            <Box
+              component="span"
+              sx={{ ml: 'auto', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
+            >
+              {s.points}
+            </Box>
+          </Box>
+        ))}
       </Box>
     </Box>
   );
@@ -134,22 +106,27 @@ function standingRows(
     .sort((a, b) => b.total - a.total || b.round - a.round);
 }
 
-const cellPad = { py: 'clamp(8px, 0.9vw, 16px)', px: 'clamp(12px, 1.6vw, 32px)' } as const;
-const head = {
-  ...cellPad,
-  fontFamily: tokens.font.mono,
-  fontWeight: 400,
-  fontSize: 'clamp(13px, 1.1vw, 20px)',
-  letterSpacing: '0.1em',
-  textTransform: 'uppercase',
-  color: tokens.color.inkSoft,
-  borderBottom: `2px dashed ${tokens.color.kraft2}`,
+// Past this many rows the table tightens, so a full room still fits a TV.
+const ROOMY_MAX = 10;
+
+const cell = {
+  verticalAlign: 'middle',
+  py: 'clamp(8px, .8vw, 15px)',
+  px: 'clamp(8px, .8vw, 16px)',
 } as const;
-const num = { ...cellPad, textAlign: 'right', fontVariantNumeric: 'tabular-nums' } as const;
+const head = {
+  ...cell,
+  fontWeight: 400,
+  fontSize: 'clamp(18px, 1.2vw, 22px)',
+  textAlign: 'left',
+  verticalAlign: 'bottom',
+  color: tokens.color.onTableSoft,
+} as const;
+const num = { ...cell, textAlign: 'right', fontVariantNumeric: 'tabular-nums' } as const;
 
 /**
  * The board's one ranked standings table at the end of a round (UX-1): rank, player,
- * "This round" (+N, or — for nothing) and "Total", the leader row highlighted. Replaces
+ * "This round" (+N, or a quiet 0) and "Total", the leader row highlighted. Replaces
  * the round tally + cumulative list that used to stack. Public by nature — it shows only
  * on the SCORES screen, after the round's reveal, so mid-round scores never spoil it.
  */
@@ -173,7 +150,7 @@ export function RoundStandings({
       <Typography
         variant="h2"
         component="h2"
-        sx={{ fontSize: 'clamp(32px, 3.4vw, 56px)', mb: 'clamp(12px, 1.4vw, 24px)' }}
+        sx={{ fontSize: tvType.title, lineHeight: 1, mb: 'clamp(8px, .8vw, 16px)' }}
       >
         {title}
       </Typography>
@@ -183,19 +160,18 @@ export function RoundStandings({
         sx={{
           width: '100%',
           borderCollapse: 'collapse',
-          backgroundColor: tokens.color.card,
-          borderRadius: `${tokens.radius.card}px`,
-          overflow: 'hidden',
-          boxShadow: tokens.elevation.lift,
-          fontSize: 'clamp(18px, 2vw, 34px)',
+          fontSize: 'clamp(18px, 1.55vw, 30px)',
+          ...(rows.length > ROOMY_MAX
+            ? { fontSize: 'clamp(17px, 1.2vw, 24px)', '& td': { py: '3px' } }
+            : {}),
         }}
       >
         <thead>
           <tr>
-            <Box component="th" scope="col" sx={{ ...head, textAlign: 'left', width: '1%' }}>
+            <Box component="th" scope="col" sx={{ ...head, width: '1%' }}>
               #
             </Box>
-            <Box component="th" scope="col" sx={{ ...head, textAlign: 'left' }}>
+            <Box component="th" scope="col" sx={head}>
               Player
             </Box>
             <Box component="th" scope="col" sx={{ ...head, textAlign: 'right' }}>
@@ -213,39 +189,23 @@ export function RoundStandings({
               key={r.playerId}
               aria-current={lead ? 'true' : undefined}
               sx={{
-                borderBottom: `1px solid ${tokens.color.kraft2}`,
-                backgroundColor: lead ? '#F6E2D4' : 'transparent',
+                borderTop: `1px solid ${tokens.color.tableLine}`,
+                ...(lead ? leader : {}),
               }}
             >
-              <Box component="td" sx={{ ...cellPad, fontWeight: 800, color: tokens.color.inkSoft }}>
+              <Box component="td" sx={cell}>
                 {rank}
+              </Box>
+              <Box component="td" sx={cell}>
+                <PlayerTag id={r.playerId} players={players} />
               </Box>
               <Box
                 component="td"
-                sx={{ ...cellPad, fontFamily: tokens.font.display, fontWeight: 800 }}
+                sx={{ ...num, ...(r.round > 0 || lead ? {} : { color: tokens.color.onTableSoft }) }}
               >
-                <Box
-                  component="span"
-                  sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}
-                >
-                  <Box
-                    component="span"
-                    aria-hidden
-                    sx={{
-                      width: '0.55em',
-                      height: '0.55em',
-                      borderRadius: '50%',
-                      flex: '0 0 auto',
-                      backgroundColor: playerColor(r.playerId, players),
-                    }}
-                  />
-                  {nameOf(r.playerId, players)}
-                </Box>
+                {r.round > 0 ? `+${r.round}` : '0'}
               </Box>
-              <Box component="td" sx={{ ...num, fontWeight: 800, color: tokens.color.tealDeep }}>
-                {r.round > 0 ? `+${r.round}` : '—'}
-              </Box>
-              <Box component="td" sx={{ ...num, fontWeight: 900, fontSize: '1.15em' }}>
+              <Box component="td" sx={{ ...num, fontWeight: 700 }}>
                 {r.total}
               </Box>
             </Box>

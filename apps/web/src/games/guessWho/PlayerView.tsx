@@ -1,13 +1,16 @@
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
+import { CardBack, PlayerTag, face } from '../../components/cards.js';
+import { Icon } from '../../components/icons.js';
 import { nameOf } from '../../players.js';
-import { tokens } from '../../tokens.js';
+import { type Back, playerBack, tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
 import { PhoneProgress } from '../phoneProgress.js';
-import { NameLabel, NamePicker, PlayerKicker, PlayerResults, gamePlayerView } from '../viewKit.js';
+import { NamePicker, PhonePrompt, PlayerResults, gamePlayerView } from '../viewKit.js';
 import { type GuessPlayerView, type RevealView, asPlayerView } from './frames.js';
 
 function CollectPhone({
+  back,
   prompt,
   youSubmitted,
   youSkipped,
@@ -16,6 +19,7 @@ function CollectPhone({
   onSubmit,
   onSkip,
 }: {
+  back: Back;
   prompt: string;
   youSubmitted: boolean;
   youSkipped: boolean;
@@ -30,35 +34,33 @@ function CollectPhone({
   // not local state, so a reload keeps the skipped state and the host counts you done.
   const done = youSubmitted || youSkipped;
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1 }}>
-      <PlayerKicker>Your answer · secret</PlayerKicker>
-      <Typography variant="h3" component="h2" sx={{ fontSize: 23, lineHeight: 1.08 }}>
-        {prompt}
-      </Typography>
-      <Typography sx={{ color: tokens.color.inkSoft, fontSize: 14 }}>
-        Nobody sees who wrote it — until the reveal.
-      </Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, flex: 1 }}>
+      <PhonePrompt text={prompt} note="Nobody sees who wrote it until the reveal." />
       {done ? (
-        <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <>
           <Box
             sx={{
-              p: 1.5,
-              borderRadius: `${tokens.radius.card}px`,
-              border: `1.5px solid ${tokens.color.tealDeep}`,
-              color: tokens.color.tealDeep,
-              fontWeight: 600,
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2.5,
             }}
           >
-            {youSubmitted ? '✓ Answer taped up' : '✓ Skipped — you’ll still guess'}
+            {youSubmitted ? <CardBack back={back} sx={{ fontSize: 30 }} /> : null}
+            <Typography sx={{ fontWeight: 700, fontSize: 21, textAlign: 'center' }}>
+              {youSubmitted ? 'Your answer is in, face down.' : 'Skipped. You’ll still guess.'}
+            </Typography>
           </Box>
-          {/* UX-2: how far the room has got — a count, never who (the view has no ids). */}
+          {/* UX-2: how far the room has got: a count, never who (the view has no ids). */}
           <PhoneProgress
             done={submittedCount}
             total={total}
             verb="answered"
             next="Look up at the big screen when the cards appear."
           />
-        </Box>
+        </>
       ) : (
         <Box
           component="form"
@@ -66,14 +68,15 @@ function CollectPhone({
             e.preventDefault();
             onSubmit(trimmed);
           }}
-          sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 1.5 }}
+          sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1 }}
         >
           <TextField
             label="Your answer"
             value={text}
             onChange={(e) => setText(e.target.value)}
             multiline
-            minRows={2}
+            minRows={5}
+            sx={{ '& .MuiOutlinedInput-root': { fontSize: 21, lineHeight: 1.35, p: 2 } }}
           />
           <Button
             type="submit"
@@ -82,15 +85,10 @@ function CollectPhone({
             fullWidth
             disabled={trimmed === ''}
           >
-            Tape it up
+            Send answer
           </Button>
-          <Button
-            variant="text"
-            color="inherit"
-            onClick={onSkip}
-            sx={{ color: tokens.color.inkSoft, minHeight: 44 }}
-          >
-            Skip — I’ll just guess this round
+          <Button variant="text" color="inherit" onClick={onSkip} sx={{ fontWeight: 600 }}>
+            Skip, I’ll just guess this round
           </Button>
         </Box>
       )}
@@ -98,20 +96,21 @@ function CollectPhone({
   );
 }
 
-function Card({ text, children }: { text: string; children: ReactNode }): ReactNode {
+/** One answer, face up on the phone, with what you can do or see about its author below. */
+function AnswerCard({ text, children }: { text: string; children: ReactNode }): ReactNode {
   return (
-    <Box
-      sx={{
-        backgroundColor: tokens.color.card,
-        border: '1px solid #e8dcc6',
-        borderRadius: `${tokens.radius.card}px`,
-        p: 1.25,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-      }}
-    >
-      <Typography sx={{ fontWeight: 700, fontSize: 14.5 }}>{text}</Typography>
+    <Box sx={{ ...face, p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <Typography
+        sx={{
+          fontFamily: tokens.font.display,
+          fontWeight: 700,
+          fontSize: 25,
+          lineHeight: 1.1,
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {text}
+      </Typography>
       {children}
     </Box>
   );
@@ -133,43 +132,24 @@ function GuessPhone({
   const guessable = v.cards.filter((card) => card.id !== v.yourCardId);
   const named = guessable.filter((card) => v.myGuesses[card.id] !== undefined).length;
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, flex: 1 }}>
-      <PlayerKicker>
-        Name the authors ·{' '}
-        <Box component="span" sx={{ fontFamily: tokens.font.mono, color: tokens.color.markerDeep }}>
-          {named} of {guessable.length}
-        </Box>
-      </PlayerKicker>
-      {/* F8: keep the question in front of the guesser — it's otherwise only on the board. */}
-      <Box
-        sx={{
-          backgroundColor: '#f4e7d5',
-          border: '1px solid #e6d6bd',
-          borderRadius: `${tokens.radius.card}px`,
-          p: '8px 10px',
-          fontSize: 13,
-          color: tokens.color.inkSoft,
-        }}
-      >
-        <Box component="span" sx={{ fontWeight: 700, color: tokens.color.ink }}>
-          Q:
-        </Box>{' '}
-        {v.prompt}
-      </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1 }}>
+      {/* F8: keep the question in front of the guesser; it's otherwise only on the board. */}
+      <PhonePrompt
+        text={v.prompt}
+        note={`Who wrote each card? ${named} of ${guessable.length} named`}
+      />
       {v.cards.map((card) => {
         if (card.id === v.yourCardId) {
           return (
-            <Card key={card.id} text={card.text}>
-              <Typography sx={{ fontSize: 12.5, color: tokens.color.tealDeep, fontWeight: 700 }}>
-                ✓ Your card
-              </Typography>
-            </Card>
+            <AnswerCard key={card.id} text={card.text}>
+              <Typography sx={{ color: tokens.color.inkSoft }}>Your card</Typography>
+            </AnswerCard>
           );
         }
         const author = v.myGuesses[card.id];
         // The picker wins when open, so a placed guess can be re-opened and changed.
         return (
-          <Card key={card.id} text={card.text}>
+          <AnswerCard key={card.id} text={card.text}>
             {openCard === card.id ? (
               <NamePicker
                 candidates={candidates}
@@ -182,28 +162,67 @@ function GuessPhone({
             ) : author !== undefined ? (
               <Button
                 onClick={() => setOpenCard(card.id)}
-                sx={{ alignSelf: 'flex-start', textTransform: 'none', px: 0.5, minHeight: 44 }}
+                sx={{
+                  justifyContent: 'flex-start',
+                  px: 1.5,
+                  minHeight: 52,
+                  fontSize: 17,
+                  color: tokens.color.ink,
+                  backgroundColor: tokens.color.action,
+                  '&:hover': { backgroundColor: tokens.color.actionDeep },
+                }}
               >
-                <NameLabel id={author} players={players} />
+                <PlayerTag id={author} players={players} />
               </Button>
             ) : (
               <Button
+                variant="outlined"
+                color="inherit"
                 onClick={() => setOpenCard(card.id)}
-                sx={{
-                  alignSelf: 'flex-start',
-                  textTransform: 'none',
-                  color: tokens.color.inkSoft,
-                  px: 0.5,
-                  minHeight: 44,
-                }}
+                sx={{ minHeight: 52, fontSize: 17 }}
               >
-                ＋ Tap to name who said it
+                Choose who wrote it
               </Button>
             )}
-          </Card>
+          </AnswerCard>
         );
       })}
     </Box>
+  );
+}
+
+/** F9: your own pick vs. the truth for one revealed card. */
+function YourGuess({
+  own,
+  right,
+  guess,
+  players,
+}: {
+  own: boolean;
+  right: boolean;
+  guess: string | undefined;
+  players: readonly PublicPlayer[];
+}): ReactNode {
+  if (own || guess === undefined) {
+    return (
+      <Typography sx={{ color: tokens.color.inkSoft }}>
+        {own ? 'Your card' : 'You didn’t name this one'}
+      </Typography>
+    );
+  }
+  return (
+    <Typography
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.75,
+        fontWeight: 700,
+        color: right ? tokens.color.good : tokens.color.bad,
+      }}
+    >
+      <Icon name={right ? 'check' : 'cross'} />
+      <span>You guessed {nameOf(guess, players)}</span>
+    </Typography>
   );
 }
 
@@ -215,36 +234,21 @@ function RevealPhone({
   const points = v.scores.find((s) => s.playerId === youId)?.points ?? 0;
   return (
     <PlayerResults value={points} unit="correct this round">
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-        {v.cards.map((card) => {
-          const own = card.authorId === youId;
-          const mine = v.myGuesses?.[card.id];
-          return (
-            <Card key={card.id} text={`“${card.text}”`}>
-              <NameLabel id={card.authorId} players={players} />
-              {/* F9: your own pick vs. the truth for each card */}
-              {own ? (
-                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.color.tealDeep }}>
-                  ✎ your card
-                </Typography>
-              ) : mine !== undefined ? (
-                <Typography
-                  sx={{
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    color: mine === card.authorId ? tokens.color.tealDeep : tokens.color.bad,
-                  }}
-                >
-                  {mine === card.authorId ? '✓' : '✕'} you guessed {nameOf(mine, players)}
-                </Typography>
-              ) : (
-                <Typography sx={{ fontSize: 12.5, color: tokens.color.inkSoft }}>
-                  — you didn’t name this one
-                </Typography>
-              )}
-            </Card>
-          );
-        })}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Typography variant="h3" sx={{ fontSize: 24, lineHeight: 1.1 }}>
+          {v.prompt}
+        </Typography>
+        {v.cards.map((card) => (
+          <AnswerCard key={card.id} text={card.text}>
+            <PlayerTag id={card.authorId} players={players} />
+            <YourGuess
+              own={card.authorId === youId}
+              right={v.myGuesses?.[card.id] === card.authorId}
+              guess={v.myGuesses?.[card.id]}
+              players={players}
+            />
+          </AnswerCard>
+        ))}
       </Box>
     </PlayerResults>
   );
@@ -254,6 +258,7 @@ export const PlayerView = gamePlayerView(asPlayerView, (v, { players, youId, onE
   if (v.phase === 'collect') {
     return (
       <CollectPhone
+        back={playerBack(youId, players)}
         prompt={v.prompt}
         youSubmitted={v.youSubmitted}
         youSkipped={v.youSkipped}

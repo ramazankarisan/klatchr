@@ -19,10 +19,10 @@ describe('join link + join form (UX-2)', () => {
 
   it('a /CODE link opens the join form with the code filled in and focus on the name', () => {
     openAt('/wxyz');
-    expect(screen.getByRole('heading', { name: /grab a name-tag/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /join a room/i })).toBeTruthy();
     const card = screen.getByRole('region', { name: 'Joining room WXYZ' });
     expect(within(card).getByRole('button', { name: /not this room/i })).toBeTruthy();
-    expect(screen.queryByLabelText(/room code/i)).toBeNull(); // the card replaces the field
+    expect(screen.queryByRole('textbox', { name: /room code/i })).toBeNull(); // cards replace the field
     expect(document.activeElement).toBe(screen.getByLabelText(/your name/i));
   });
 
@@ -81,7 +81,7 @@ describe('join link + join form (UX-2)', () => {
   it('a resuming host session wins over a /CODE link and clears it', () => {
     sessionStorage.setItem('klatchr:host', JSON.stringify({ code: 'WXYZ', hostToken: 'htok' }));
     openAt('/PLUM');
-    expect(screen.getByText(/choose tonight.s game/i)).toBeTruthy();
+    expect(screen.getByText('Pick a game')).toBeTruthy();
     expect(window.location.pathname).toBe('/');
     sessionStorage.clear();
   });

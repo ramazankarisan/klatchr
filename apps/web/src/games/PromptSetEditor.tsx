@@ -19,6 +19,8 @@ import { boundedText } from '@klatchr/core';
 import { MAX_PROMPTS, MAX_PROMPT_LEN, type PromptPack } from '@klatchr/games';
 import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
+import { face } from '../components/cards.js';
+import { Icon } from '../components/icons.js';
 import { tokens } from '../tokens.js';
 
 /**
@@ -112,15 +114,13 @@ export function PromptSetEditor({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 1.75,
-        backgroundColor: tokens.color.card,
-        border: '1px solid #e6d6bd',
-        borderRadius: `${tokens.radius.control}px`,
-        p: 2,
+        gap: 2.5,
+        ...face,
+        p: 2.5,
       }}
     >
       <Box>
-        <Eyebrow>Pour in a pack — tap again to remove</Eyebrow>
+        <Label>Add a pack, or tap it again to remove it</Label>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
           {packs.map((pack) => {
             const added = pack.prompts.every((p) => has(p));
@@ -129,20 +129,12 @@ export function PromptSetEditor({
                 key={pack.id}
                 onClick={() => togglePack(pack)}
                 aria-pressed={added}
-                sx={{
-                  textTransform: 'none',
-                  minHeight: 44,
-                  borderRadius: 999,
-                  px: 1.75,
-                  fontWeight: 700,
-                  fontSize: 13,
-                  border: `1.5px solid ${added ? tokens.color.teal : tokens.color.markerDeep}`,
-                  color: added ? '#fff' : tokens.color.markerDeep,
-                  backgroundColor: added ? tokens.color.teal : 'transparent',
-                  '&:hover': { backgroundColor: added ? tokens.color.teal : undefined },
-                }}
+                variant={added ? 'contained' : 'outlined'}
+                color={added ? 'primary' : 'inherit'}
+                startIcon={<Icon name={added ? 'check' : 'plus'} />}
+                sx={{ px: 1.75, fontSize: 16 }}
               >
-                {added ? '✓' : '＋'}&nbsp;{pack.name}
+                {pack.name}
               </Button>
             );
           })}
@@ -151,8 +143,8 @@ export function PromptSetEditor({
 
       <Box>
         <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Eyebrow>Your list · drag to reorder</Eyebrow>
-          <Typography sx={{ color: tokens.color.inkSoft, fontSize: 13 }}>
+          <Label>Your questions, drag to reorder</Label>
+          <Typography sx={{ color: tokens.color.inkSoft }}>
             {items.length} {items.length === 1 ? 'question' : 'questions'}
           </Typography>
         </Box>
@@ -172,7 +164,7 @@ export function PromptSetEditor({
         ) : null}
       </Box>
 
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
         <TextField
           label="Type a question of your own"
           value={draft}
@@ -185,20 +177,25 @@ export function PromptSetEditor({
           }}
           disabled={full}
           slotProps={{ htmlInput: { maxLength: MAX_PROMPT_LEN } }}
-          size="small"
+          sx={{ '& .MuiOutlinedInput-root': { height: 48 } }}
           fullWidth
         />
-        <Button variant="contained" onClick={addCustom} disabled={full} sx={{ minHeight: 40 }}>
+        <Button
+          variant="contained"
+          onClick={addCustom}
+          disabled={full}
+          sx={{ minHeight: 48, fontSize: 17 }}
+        >
           Add
         </Button>
       </Box>
 
-      <Typography sx={{ color: tokens.color.inkSoft, fontSize: 12.5 }}>
+      <Typography sx={{ color: tokens.color.inkSoft }}>
         {items.length === 0
-          ? 'Empty — the game plays its built-in questions.'
+          ? 'No questions yet. The game plays its built-in ones.'
           : full
-            ? `That's the max of ${MAX_PROMPTS} questions.`
-            : `Played in this order, one per round · ${items.length} ${items.length === 1 ? 'round' : 'rounds'}, then the game ends.`}
+            ? `That’s the max of ${MAX_PROMPTS} questions.`
+            : `Played in this order, one per round. The game ends after ${items.length} ${items.length === 1 ? 'round' : 'rounds'}.`}
       </Typography>
     </Box>
   );
@@ -220,13 +217,10 @@ function SortableRow({
         display: 'flex',
         alignItems: 'center',
         gap: 1,
-        backgroundColor: '#fff',
-        border: '1px solid #e6d9c1',
-        borderLeft: `4px solid ${isDragging ? tokens.color.marker : tokens.color.kraft2}`,
-        borderRadius: `${tokens.radius.card}px`,
-        px: 1,
-        py: 1,
-        boxShadow: isDragging ? '0 8px 18px -6px rgba(43,38,32,.4)' : 'none',
+        backgroundColor: isDragging ? tokens.color.action : tokens.color.cardWell,
+        borderRadius: `${tokens.radius.control}px`,
+        pl: 0.5,
+        py: 0.5,
       }}
     >
       <Box
@@ -237,53 +231,32 @@ function SortableRow({
         sx={{
           cursor: 'grab',
           color: tokens.color.inkSoft,
-          fontSize: 16,
-          lineHeight: 1,
-          px: 0.5,
+          fontSize: 20,
+          display: 'grid',
+          placeItems: 'center',
+          width: 44,
+          height: 44,
           touchAction: 'none',
         }}
       >
-        ⠿
+        <Icon name="grip" />
       </Box>
-      <Typography sx={{ fontFamily: tokens.font.mono, fontSize: 12, color: tokens.color.inkSoft }}>
+      <Typography sx={{ fontVariantNumeric: 'tabular-nums', color: tokens.color.inkSoft }}>
         {index + 1}
       </Typography>
-      <Typography sx={{ flex: 1, fontSize: 14 }}>{item.text}</Typography>
-      <Typography
-        sx={{
-          fontFamily: tokens.font.mono,
-          fontSize: 10,
-          fontWeight: 700,
-          textTransform: 'uppercase',
-          color: tokens.color.inkSoft,
-        }}
-      >
-        {item.source}
-      </Typography>
+      <Typography sx={{ flex: 1, lineHeight: 1.3 }}>{item.text}</Typography>
+      <Typography sx={{ fontSize: 15, color: tokens.color.inkSoft }}>{item.source}</Typography>
       <IconButton
         aria-label={`Remove “${item.text}”`}
         onClick={onRemove}
-        sx={{ color: tokens.color.markerDeep, width: 44, height: 44 }}
+        sx={{ color: tokens.color.ink, fontSize: 18, width: 44, height: 44 }}
       >
-        ×
+        <Icon name="cross" />
       </IconButton>
     </Box>
   );
 }
 
-function Eyebrow({ children }: { children: ReactNode }): ReactNode {
-  return (
-    <Typography
-      sx={{
-        fontFamily: tokens.font.body,
-        fontWeight: 800,
-        textTransform: 'uppercase',
-        letterSpacing: '0.07em',
-        fontSize: 11,
-        color: tokens.color.markerDeep,
-      }}
-    >
-      {children}
-    </Typography>
-  );
+function Label({ children }: { children: ReactNode }): ReactNode {
+  return <Typography sx={{ fontWeight: 700 }}>{children}</Typography>;
 }
