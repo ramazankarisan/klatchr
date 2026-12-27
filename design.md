@@ -58,7 +58,7 @@ Code reads these from `apps/web/src/tokens.ts`.
 | players[12] | see `tokens.ts` | bright colours that carry dark ink. The first ones differ most |
 | font | Gabarito 400 to 900 | everything |
 | type (phone) | 18 body, 20 lead, 24 heading, 28 title, 38 page | one size per role; figures and tiles stand outside the scale |
-| `tvType` (board) | `board.tsx` | body, lead, title and button, each a `clamp()` on the screen's width |
+| `tvType` (board) | `board.tsx` | body, lead, title and button, from `tv()`: a `clamp()` on the screen's width, or its height when the window is wide and short |
 | radius.card / control | `14px` / `12px` | panels / buttons and fields. No pills |
 
 **Players.** `playerMark` gives each player a colour by roster position, on a rounded square; from
@@ -99,7 +99,8 @@ changes a pattern, update it here and log the cycle there.
   `clamp(34px, 4.1vw, 78px)`, smaller once answers or results are the thing to read, body from 18px.
   The board's controls sit in a bar that stays on the bottom edge however long the page is, with
   the primary button always at its right end and Close room at its left, followed by the game, the
-  round and any hint. In a window under 520px high, or zoomed in that far, the bar scrolls with the page.
+  round and any hint. Sizes and gaps on the board come from `tv()`, which follows the window's height once it
+  is shorter than 16:9 (a laptop browser), so a screen that fits a TV also fits there. In a window under 520px high, or zoomed in that far, the bar scrolls with the page.
 - **Contrast (WCAG AA).** Every text pair is at least 4.5:1, every outline 3:1. Tap targets are at least 44px, with one `h1` per screen.
 - **No hardcoded host or cap** (the VITE_WS_URL rule). The join line comes from
   `window.location.host`; player-count copy comes from the picked game's `maxPlayers`.
@@ -117,18 +118,19 @@ changes a pattern, update it here and log the cycle there.
 
 ### Host board
 
-- **Lobby.** "Join at `<host>/<CODE>`" over the room code, `clamp(130px, 16.6vw, 300px)`, the largest
-  thing on the board. Beside it, "Pick a game": a panel per game (icon, name, player range, one
+- **Lobby.** "Join at `<host>/<CODE>`" over the room code, the largest thing on the
+  board: as wide as its column allows for its own letters (WWWW fits, IIII stops at 300px). Beside it, "Pick a game": a panel per game (icon, name, player range, one
   line). The picked one gets a light outline and a check, and opens up with its how-to-play steps and
   its questions. Along the foot, who is in the room: up to 6 players get a panel each with a large
   tile, and the free places of that row are dashed (their height follows the window's, so the row
   stays above the bar on a laptop); past that, compact name rows, laid out for 50. In
-  game and on standings, the code moves to the top-right corner beside the question, with a small
+  game and on standings, the code moves to the top-right corner beside the question, under a small
   "join at `<host>/<CODE>`" line, since latecomers join as spectators.
 - **Questions.** In the picked game, "Customize questions" opens the shared `PromptSetEditor` in place
   of the how-to-play steps. Pack buttons toggle (filled with a check when added), a field adds your
   own, rows drag to reorder (list order is ask order) and each can be removed; the list scrolls in
-  itself. An opened, emptied list disables Start with a hint.
+  itself. Every press of Add answers: the new row scrolls into view, outlined; an empty field takes the
+  focus; a repeated question is kept in the field with "This question is already in your list." An opened, emptied list disables Start with a hint.
 - **Who has acted.** One `ActedProgress`: "N of M `<verb>`", then an entry per seated player: their
   tile in colour and a check once they have acted, a dashed outline without colour until then
   ("thinking…", read out only in a big room). Large while people answer or vote, one compact row

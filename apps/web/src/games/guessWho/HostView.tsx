@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
-import { tvType } from '../../components/board.js';
+import { tv, tvType } from '../../components/board.js';
 import { anyWords, fillIn, inColor, nameLines, panel } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { playerMark, tokens } from '../../tokens.js';
@@ -21,9 +21,9 @@ const LONG_ANSWER = 80;
 
 function answerSize(text: string, dense: boolean): string {
   if (text.length > LONG_ANSWER) {
-    return dense ? 'clamp(17px, 1.25vw, 24px)' : 'clamp(20px, 1.7vw, 32px)';
+    return dense ? tv(17, 1.25, 24) : tv(20, 1.7, 32);
   }
-  return dense ? 'clamp(19px, 1.45vw, 28px)' : 'clamp(24px, 2.35vw, 45px)';
+  return dense ? tv(19, 1.45, 28) : tv(24, 2.35, 45);
 }
 
 /** One answer, over the strip that belongs to its author: empty while the room guesses, the
@@ -52,7 +52,7 @@ function AnswerPanel({
           flex: 1,
           display: 'flex',
           alignItems: 'center',
-          p: `clamp(${dense ? 6 : 10}px, ${dense ? 0.5 : 1.4}vw, 28px) clamp(14px, 1.7vw, 32px)`,
+          p: `${dense ? tv(6, 0.5, 28) : tv(8, 1.2, 28)} clamp(14px, 1.7vw, 32px)`,
           fontWeight: 600,
           fontSize: answerSize(text, dense),
           lineHeight: 1.18,
@@ -137,7 +137,7 @@ function RevealBoard({
                 ...(dense ? { minHeight: '1.75em' } : {}),
                 py: '.2em',
                 fontWeight: 700,
-                fontSize: dense ? 'clamp(21px, 1.75vw, 33px)' : 'clamp(30px, 3.3vw, 63px)',
+                fontSize: dense ? tv(21, 1.75, 33) : tv(30, 3.3, 63),
                 lineHeight: 1.1,
               }}
             >

@@ -5,13 +5,19 @@ import { Icon } from './icons.js';
 import { RoomCode } from './pieces.js';
 import { LiveRegion, ReconnectingStrip, ScreenTitle, dimWhileReconnecting } from './surface.js';
 
+/** A size in the board's proportions: `vw` percent of a 16:9 screen, by width or, in a flatter
+ * window (a laptop's, under the browser's own bars), by height. */
+export function tv(min: number, vw: number, max: number): string {
+  return `clamp(${min}px, min(${vw}vw, ${((vw * 16) / 9).toFixed(2)}vh), ${max}px)`;
+}
+
 /** Board-scale type: clamped to the viewport so it reads from the couch on a TV (1080p,
  * or 4K at its usual 200% scaling) and still fits a laptop (UX-1). Shared by the host screen's own pieces. */
 export const tvType = {
-  body: 'clamp(18px, 1.55vw, 29px)',
-  lead: 'clamp(20px, 1.9vw, 36px)',
-  title: 'clamp(24px, 2.05vw, 39px)',
-  button: 'clamp(19px, 1.5vw, 28px)',
+  body: tv(18, 1.55, 29),
+  lead: tv(20, 1.9, 36),
+  title: tv(24, 2.05, 39),
+  button: tv(19, 1.5, 28),
 } as const;
 
 // The board's side margin; past 1800px the content stops growing and the margin takes the rest.
@@ -25,14 +31,23 @@ export const clearOfCode = { pr: { xs: 0, md: 'clamp(300px, 27vw, 500px)' } } as
  * host is this page's own origin (the VITE_WS_URL rule: never a baked host). */
 function JoinHero({ code, joinHost }: { code: string; joinHost: string }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.4vw, 26px)' }}>
+    <Box
+      sx={{
+        // The room code is sized by this column's width.
+        containerType: 'inline-size',
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'clamp(12px, 1.4vw, 26px)',
+      }}
+    >
       {joinHost === '' ? null : (
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: '.5em',
-            fontSize: 'clamp(21px, 2.1vw, 40px)',
+            fontSize: tv(21, 2.1, 40),
           }}
         >
           <Icon name="phone" />
@@ -55,19 +70,22 @@ function CornerCode({ code, joinHost }: { code: string; joinHost: string }): Rea
     <Box
       sx={{
         display: 'flex',
-        alignItems: 'center',
+        // One over the other, so that no host name or code can run into the question.
+        flexDirection: { md: 'column' },
+        alignItems: { xs: 'center', md: 'flex-end' },
         justifyContent: 'flex-end',
-        flexWrap: 'wrap',
+        flexWrap: { xs: 'wrap', md: 'nowrap' },
         columnGap: 1.5,
+        lineHeight: 1.2,
         // Beside the question on a wide board, above it on a narrow one.
         position: { md: 'absolute' },
-        top: { md: 'clamp(18px, 2vw, 40px)' },
+        top: { md: tv(10, 1.5, 30) },
         right: { md: gutter },
         maxWidth: { md: 'clamp(290px, 26vw, 480px)' },
       }}
     >
       {joinHost === '' ? null : (
-        <Typography sx={{ fontSize: 'clamp(17px, 1.25vw, 24px)' }}>
+        <Typography sx={{ fontSize: tv(17, 1.25, 24), lineHeight: 'inherit' }}>
           join at {joinHost}/{code}
         </Typography>
       )}
@@ -124,8 +142,8 @@ export function Board({
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          gap: 'clamp(14px, 1.3vw, 28px)',
-          p: `clamp(18px, 2.1vw, 42px) ${gutter} clamp(16px, 1.5vw, 30px)`,
+          gap: tv(12, 1.3, 28),
+          p: `${tv(14, 2.1, 42)} ${gutter} ${tv(12, 1.5, 30)}`,
           ...(reconnecting ? dimWhileReconnecting : {}),
         }}
       >
@@ -137,7 +155,7 @@ export function Board({
               sx={{
                 display: 'grid',
                 gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
-                gap: 'clamp(24px, 3vw, 60px)',
+                gap: `${tv(14, 1.8, 40)} clamp(24px, 3vw, 60px)`,
                 alignItems: 'start',
               }}
             >
@@ -161,7 +179,7 @@ export function Board({
             // Zoomed in or in a very short window, a fixed bar would cover what it belongs to.
             '@media (max-height: 520px)': { position: 'static' },
             px: gutter,
-            py: 'clamp(12px, 1.1vw, 22px)',
+            py: tv(10, 1.1, 22),
             ...(reconnecting ? dimWhileReconnecting : {}),
           }}
         >

@@ -4,8 +4,9 @@ import { PlayerTile } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
+import { NamePicker } from '../namePicker.js';
 import { PhoneProgress } from '../phoneProgress.js';
-import { NamePicker, PhonePrompt, PlayerResults, TallyBars, gamePlayerView } from '../viewKit.js';
+import { PhonePrompt, PlayerResults, TallyBars, gamePlayerView } from '../viewKit.js';
 import { type ResultsView, type VotePlayerView, asPlayerView } from './frames.js';
 
 function VotePhone({

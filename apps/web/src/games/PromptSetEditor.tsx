@@ -18,8 +18,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { boundedText } from '@klatchr/core';
 import { MAX_PROMPTS, MAX_PROMPT_LEN, type PromptPack } from '@klatchr/games';
 import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { Icon } from '../components/icons.js';
+import { anyWords } from '../components/pieces.js';
 import { tokens } from '../tokens.js';
 
 /**
@@ -63,6 +64,10 @@ export function PromptSetEditor({
     initial.map((text) => ({ text, source: 'saved' })),
   );
   const [draft, setDraft] = useState('');
+  const [repeated, setRepeated] = useState(false);
+  // The question just typed in: its row comes into view, since the list may be off the screen.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const field = useRef<HTMLInputElement>(null);
   const full = items.length >= MAX_PROMPTS;
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -95,10 +100,18 @@ export function PromptSetEditor({
 
   const addCustom = (): void => {
     const text = boundedText(draft, MAX_PROMPT_LEN); // the same rule the game applies
-    setDraft('');
-    if (text.length > 0 && !has(text) && !full) {
-      commit([...items, { text, source: 'yours' }]);
+    // Every press answers: ready for the next question, or for the missing one.
+    field.current?.focus({ preventScroll: true });
+    if (text.length === 0 || full) {
+      return;
     }
+    if (has(text)) {
+      setRepeated(true);
+      return;
+    }
+    setDraft('');
+    setFresh(text);
+    commit([...items, { text, source: 'yours' }]);
   };
 
   const onDragEnd = (e: DragEndEvent): void => {
@@ -140,31 +153,40 @@ export function PromptSetEditor({
         </Box>
       </Box>
 
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
-        <TextField
-          label="Type a question of your own"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              addCustom();
-            }
-          }}
-          disabled={full}
-          slotProps={{ htmlInput: { maxLength: MAX_PROMPT_LEN } }}
-          sx={{ '& .MuiOutlinedInput-root': { height: 48 } }}
-          fullWidth
-        />
-        <Button
-          variant="contained"
-          onClick={addCustom}
-          disabled={full}
-          startIcon={<Icon name="plus" />}
-          sx={{ minHeight: 48, fontSize: tokens.type.body }}
-        >
-          Add
-        </Button>
+      <Box>
+        <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
+          <TextField
+            label="Type a question of your own"
+            value={draft}
+            inputRef={field}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setRepeated(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                addCustom();
+              }
+            }}
+            disabled={full}
+            slotProps={{ htmlInput: { maxLength: MAX_PROMPT_LEN } }}
+            sx={{ '& .MuiOutlinedInput-root': { height: 48 } }}
+            fullWidth
+          />
+          <Button
+            variant="contained"
+            onClick={addCustom}
+            disabled={full}
+            startIcon={<Icon name="plus" />}
+            sx={{ minHeight: 48, fontSize: tokens.type.body }}
+          >
+            Add
+          </Button>
+        </Box>
+        <Typography aria-live="polite" sx={{ mt: repeated ? 0.75 : 0 }}>
+          {repeated ? 'This question is already in your list.' : ''}
+        </Typography>
       </Box>
 
       <Box>
@@ -191,7 +213,13 @@ export function PromptSetEditor({
                 }}
               >
                 {items.map((item, i) => (
-                  <SortableRow key={item.text} item={item} index={i} onRemove={() => remove(i)} />
+                  <SortableRow
+                    key={item.text}
+                    item={item}
+                    index={i}
+                    fresh={item.text === fresh}
+                    onRemove={() => remove(i)}
+                  />
                 ))}
               </Box>
             </SortableContext>
@@ -213,14 +241,24 @@ export function PromptSetEditor({
 function SortableRow({
   item,
   index,
+  fresh,
   onRemove,
-}: { item: Item; index: number; onRemove: () => void }): ReactNode {
+}: { item: Item; index: number; fresh: boolean; onRemove: () => void }): ReactNode {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.text,
   });
+  const ref = useCallback(
+    (node: HTMLElement | null) => {
+      setNodeRef(node);
+      if (fresh) {
+        node?.scrollIntoView?.({ block: 'nearest' }); // jsdom has none
+      }
+    },
+    [setNodeRef, fresh],
+  );
   return (
     <Box
-      ref={setNodeRef}
+      ref={ref}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       sx={{
         display: 'flex',
@@ -228,6 +266,7 @@ function SortableRow({
         gap: 1,
         backgroundColor: isDragging ? tokens.color.control : tokens.color.well,
         borderRadius: `${tokens.radius.control}px`,
+        border: `2px solid ${fresh ? tokens.color.line : 'transparent'}`,
         pl: 0.5,
         py: 0.5,
       }}
@@ -253,7 +292,7 @@ function SortableRow({
       <Typography sx={{ fontVariantNumeric: 'tabular-nums', color: tokens.color.textSoft }}>
         {index + 1}
       </Typography>
-      <Typography sx={{ flex: 1, lineHeight: 1.3 }}>{item.text}</Typography>
+      <Typography sx={{ ...anyWords, flex: 1, lineHeight: 1.3 }}>{item.text}</Typography>
       <Typography sx={{ fontSize: tokens.type.body, color: tokens.color.textSoft }}>
         {item.source}
       </Typography>

@@ -104,11 +104,16 @@ export const theme = createTheme({
           border: `2px solid ${color.line}`,
           borderRadius: radius.card,
           padding: 8,
+          margin: 16,
         },
       },
     },
     MuiDialogTitle: { styleOverrides: { root: { fontWeight: 650, fontSize: type.title } } },
     MuiDialogContentText: { styleOverrides: { root: { color: color.text, fontSize: type.body } } },
-    MuiDialogActions: { styleOverrides: { root: { padding: '8px 16px 16px', gap: 8 } } },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: { padding: '8px 16px 16px', gap: 8, '& button': { whiteSpace: 'nowrap' } },
+      },
+    },
   },
 });

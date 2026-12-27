@@ -10,7 +10,6 @@ async function openLobby(browser: Browser, code: string): Promise<Page> {
     (url) => url.port === '8080',
     (ws) => {
       const server = ws.connectToServer();
-      ws.onMessage((m) => server.send(m));
       server.onMessage((m) => ws.send(String(m).replace(/"code":"[A-Z]{4}"/g, `"code":"${code}"`)));
     },
   );
@@ -19,6 +18,16 @@ async function openLobby(browser: Browser, code: string): Promise<Page> {
   await expect(page.getByRole('img', { name: `room code ${code}` })).toBeVisible();
   return page;
 }
+
+/** The server allows ten rooms per address, and the other specs need theirs: give this one back. */
+async function closeRoom(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Close room' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close room' }).click();
+  await expect(page.getByRole('button', { name: 'Host a room' })).toBeVisible();
+}
+
+// One after the other, so at most one of these rooms is open.
+test.describe.configure({ mode: 'default' });
 
 // Laptop windows with the browser's own bars taken off, a TV, and a phone mirroring the board.
 const SIZES = [
@@ -52,6 +61,7 @@ for (const code of ['WWWW', 'SWSM', 'IIII']) {
       });
       expect(clear, `${code} at ${width}x${height}`).toBe(true);
     }
+    await closeRoom(page);
   });
 }
 
@@ -70,4 +80,5 @@ test('a question added on a laptop shows up above the bottom bar', async ({ brow
   ]);
   expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThan(bar?.y ?? 0);
   await expect(page.getByLabel(/question of your own/i)).toBeInViewport();
+  await closeRoom(page);
 });
