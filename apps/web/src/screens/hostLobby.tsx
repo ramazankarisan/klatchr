@@ -204,10 +204,10 @@ const place = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '.45em',
-  minHeight: 'clamp(96px, min(10.4vw, 14vh), 152px)',
+  minHeight: 'clamp(96px, min(13vw, 24vh - 75px), 187px)',
   p: '.6em',
-  // By height too: on a short laptop screen the whole row stays above the bar.
-  fontSize: 'clamp(18px, min(1.75vw, 2.5vh), 27px)',
+  // Fills the height the window has spare: on a short laptop screen the whole row stays above the bar.
+  fontSize: 'clamp(18px, min(2.2vw, 3.9vh - 11px), 32px)',
   lineHeight: 1.1,
   textAlign: 'center',
 } as const;

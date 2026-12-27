@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@mui/material';
 import type { ReactNode } from 'react';
+import { tvType } from './board.js';
 
 /**
  * A confirm-before-you-act dialog for the host's destructive controls (Cycle 12, F7) —
@@ -34,7 +35,7 @@ export function ConfirmDialog({
     <Dialog open={open} onClose={onCancel} aria-labelledby="confirm-dialog-title">
       <DialogTitle id="confirm-dialog-title">{title}</DialogTitle>
       <DialogContent>
-        <DialogContentText>{body}</DialogContentText>
+        <DialogContentText sx={{ fontSize: { md: tvType.body } }}>{body}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button onClick={onCancel} variant="outlined" color="inherit" size="large" autoFocus>

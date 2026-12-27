@@ -184,7 +184,13 @@ function GuessPhone({
           <AnswerPanel
             key={card.id}
             text={card.text}
-            {...(author === undefined ? {} : { borderColor: playerMark(author, players).color })}
+            borderColor={
+              openCard === card.id
+                ? tokens.color.text
+                : author === undefined
+                  ? tokens.color.line
+                  : playerMark(author, players).color
+            }
           >
             {openCard === card.id ? (
               <NamePicker

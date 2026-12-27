@@ -48,7 +48,8 @@ function Sample(): ReactNode {
           sx={{
             ...panel,
             overflow: 'hidden',
-            ...(author === null ? {} : { borderColor: tokens.players[0] }),
+            // A quieter outline than a button's: this is a picture, not something to press.
+            borderColor: author === null ? tokens.color.lineSoft : tokens.players[0],
           }}
         >
           <Box sx={{ p: '.65em .85em', fontWeight: 600 }}>{text}</Box>
@@ -57,7 +58,7 @@ function Sample(): ReactNode {
               py: '.4em',
               ...(author === null
                 ? {
-                    borderTop: `2px dashed ${tokens.color.line}`,
+                    borderTop: `2px dashed ${tokens.color.lineSoft}`,
                     color: tokens.color.textSoft,
                     fontSize: '.8em',
                     px: '1.0625em',

@@ -50,7 +50,7 @@ flows, messages, roles or what any view receives.
   a 768px laptop, larger room code), `typeset` (about 20 phone text sizes became 5 roles), `colorize`
   (no change), `distill` (the tie named once, a repeated sentence in the question editor), `clarify`
   ("#2 of 6 · 0 pts" is "Place 2 of 6 · 0 points", "Overall" is "Standings", the seat and Done hints),
-  `onboard` (the empty lobby and the empty question list say what to do), `adapt` (4K, tablets, 320px
+  `onboard` (the empty lobby and the empty question list say what to do), `adapt` (tablets, 320px
   phones, zoom and short windows), `harden` (emoji, right-to-left, long words), `polish`, `document`.
 - Docs checked: `design.md`, `docs/plans/design-changelog.md`, `docs/plans/README.md`,
   `docs/backlog.md`, `README.md` and its screenshots.

@@ -242,7 +242,7 @@ export function PlayerResults({
           <Typography variant="h2" sx={{ fontSize: tokens.type.heading, lineHeight: 1.15 }}>
             Round done
           </Typography>
-          <Typography sx={{ color: tokens.color.textSoft, fontSize: tokens.type.body }}>
+          <Typography sx={{ fontSize: tokens.type.lead }}>
             You got {value} {unit}
           </Typography>
         </Box>

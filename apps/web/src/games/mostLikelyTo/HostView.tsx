@@ -102,6 +102,14 @@ function Winner({
   );
 }
 
+function TieLine({ count }: { count: number }): ReactNode {
+  return (
+    <Box component="span" sx={{ fontSize: tvType.body, fontWeight: 650 }}>
+      Most likely: a tie of {count}
+    </Box>
+  );
+}
+
 /** The top of the vote: one block, a stack of two or three, or a wider tie in pairs under one
  * shared line, so the blocks stay short enough for a TV. */
 function Winners({
@@ -116,11 +124,7 @@ function Winners({
   const size = winners.length === 1 ? 'alone' : winners.length > STACK_MAX ? 'pair' : 'stack';
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, .8vw, 14px)' }}>
-      {size === 'pair' ? (
-        <Box component="span" sx={{ fontSize: tvType.body, fontWeight: 650 }}>
-          Most likely: a tie of {winners.length}
-        </Box>
-      ) : null}
+      {size === 'pair' ? <TieLine count={winners.length} /> : null}
       <Box
         sx={{
           flex: 1,
@@ -155,21 +159,26 @@ function ResultsBoard({
   const max = Math.max(0, ...v.tally.map((t) => t.points));
   const total = v.tally.reduce((sum, t) => sum + t.points, 0);
   const winners = max > 0 ? v.tally.filter((t) => t.points === max) : [];
+  // Past this many the blocks would only repeat the bars, so one line says it.
+  const crowd = winners.length > 8;
   return (
     <BoardStack>
       <Prompt text={v.prompt} compact />
+      {crowd ? <TieLine count={winners.length} /> : null}
       <Box
         sx={{
           flex: 1,
           display: 'grid',
           gridTemplateColumns: {
             xs: 'minmax(0, 1fr)',
-            md: winners.length > 0 ? 'minmax(0, 3fr) minmax(0, 7fr)' : 'minmax(0, 1fr)',
+            md: winners.length > 0 && !crowd ? 'minmax(0, 3fr) minmax(0, 7fr)' : 'minmax(0, 1fr)',
           },
           gap: 'clamp(18px, 2.4vw, 46px)',
         }}
       >
-        {winners.length > 0 ? <Winners winners={winners} total={total} players={players} /> : null}
+        {winners.length > 0 && !crowd ? (
+          <Winners winners={winners} total={total} players={players} />
+        ) : null}
         <TallyBars rows={v.tally} players={players} board />
       </Box>
     </BoardStack>
