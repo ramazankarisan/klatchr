@@ -67,6 +67,32 @@ describe('PromptSetEditor (Cycle 11)', () => {
     expect(screen.getByText('My own?')).toBeTruthy();
   });
 
+  it('answers every press of Add: a new row in view, a repeated question named, an empty field focused', async () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+      seen.push(this.textContent ?? '');
+    };
+    const user = userEvent.setup();
+    const changes: string[][] = [];
+    render(withTheme(<PromptSetEditor packs={PACKS} onChange={(p) => changes.push(p)} />));
+    const field = screen.getByLabelText(/type a question of your own/i);
+    const add = screen.getByRole('button', { name: 'Add' });
+
+    await user.click(add);
+    expect(document.activeElement).toBe(field);
+    expect(changes).toEqual([]);
+
+    await user.type(field, 'My own?');
+    await user.click(add);
+    expect(seen.at(-1)).toContain('My own?');
+    expect(document.activeElement).toBe(field); // ready for the next one
+
+    await user.type(field, 'my own?');
+    await user.click(add);
+    expect(screen.getByText('This question is already in your list.')).toBeTruthy();
+    expect(changes).toHaveLength(1);
+  });
+
   it('F1 rehydrates from an initial list and appends to it (no replace)', async () => {
     const user = userEvent.setup();
     const changes: string[][] = [];
