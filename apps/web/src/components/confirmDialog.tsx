@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 
 /**
  * A confirm-before-you-act dialog for the host's destructive controls (Cycle 12, F7) —
- * End round, Change game, Leave & close room. Cancel is the safe default (autofocus); the
+ * End round, Change game, Close room. Cancel is the safe default (autofocus); the
  * confirm button carries the action's weight (`danger` ⇒ red). `open={false}` renders nothing.
  */
 export function ConfirmDialog({

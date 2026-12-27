@@ -31,14 +31,21 @@ export function PhoneLobby({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
       <Box
-        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          // A name that needs the width puts the button under it.
+          flexWrap: 'wrap',
+          gap: 1.5,
+        }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
           <PlayerTile id={youId} players={players} sx={{ fontSize: 34 }} />
           <Typography
             variant="h3"
             component="p"
-            sx={{ fontSize: 28, lineHeight: 1.1, overflowWrap: 'anywhere' }}
+            sx={{ fontSize: tokens.type.title, lineHeight: 1.1, overflowWrap: 'anywhere' }}
           >
             {me?.nickname ?? 'You'}
           </Typography>
@@ -48,18 +55,18 @@ export function PhoneLobby({
           color="inherit"
           onClick={() => setConfirming(true)}
           startIcon={<Icon name="leave" />}
-          sx={{ flex: '0 0 auto', px: 1.75, fontSize: 17 }}
+          sx={{ flex: '0 0 auto', px: 1.75, fontSize: tokens.type.body }}
         >
           Leave room
         </Button>
       </Box>
-      <Typography variant="h2" sx={{ fontSize: 28, lineHeight: 1.15 }}>
+      <Typography variant="h2" sx={{ fontSize: tokens.type.title, lineHeight: 1.15 }}>
         You’re in. Waiting for the host to start.
       </Typography>
       {game !== undefined && game.howTo.length > 0 ? (
         <PhoneHowTo game={game} />
       ) : (
-        <Typography sx={{ fontSize: 18, color: tokens.color.textSoft }}>
+        <Typography sx={{ fontSize: tokens.type.body, color: tokens.color.textSoft }}>
           The host is picking a game.
         </Typography>
       )}
@@ -68,7 +75,7 @@ export function PhoneLobby({
         aria-label="In the room"
         sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}
       >
-        <Typography variant="h3" sx={{ fontSize: 24 }}>
+        <Typography variant="h3" sx={{ fontSize: tokens.type.heading }}>
           In the room ({players.length})
         </Typography>
         <Box
@@ -80,7 +87,7 @@ export function PhoneLobby({
             m: 0,
             p: 0,
             listStyle: 'none',
-            fontSize: 18,
+            fontSize: tokens.type.body,
           }}
         >
           {players.map((p) => (
@@ -90,8 +97,8 @@ export function PhoneLobby({
           ))}
         </Box>
       </Box>
-      <Typography sx={{ mt: 'auto', fontSize: 17, color: tokens.color.textSoft }}>
-        Keep this page open. You can lock your phone, and your seat waits 3 minutes.
+      <Typography sx={{ mt: 'auto', fontSize: tokens.type.body, color: tokens.color.textSoft }}>
+        Keep this page open. If you lock your phone, your seat is kept for 3 minutes.
       </Typography>
       <ConfirmDialog
         open={confirming}

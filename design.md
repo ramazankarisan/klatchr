@@ -57,6 +57,8 @@ Code reads these from `apps/web/src/tokens.ts`.
 | color.danger | `#C93423` | the fill of a destructive confirm |
 | players[12] | see `tokens.ts` | bright colours that carry dark ink. The first ones differ most |
 | font | Gabarito 400 to 900 | everything |
+| type (phone) | 18 body, 20 lead, 24 heading, 28 title, 38 page | one size per role; figures and tiles stand outside the scale |
+| `tvType` (board) | `board.tsx` | body, lead, title and button, each a `clamp()` on the screen's width |
 | radius.card / control | `14px` / `12px` | panels / buttons and fields. No pills |
 
 **Players.** `playerMark` gives each player a colour by roster position, on a rounded square; from
@@ -64,7 +66,9 @@ the 13th on the colours repeat on a round tile, so the first 24 all differ. Colo
 label: the name always stands beside or on it. Nothing else in the app uses these colours.
 
 **Pieces** (`components/pieces.tsx`): `panel` (the one container: fill and outline, no shadow),
-`PlayerTile`, `PlayerTag`, `RoomCode`. Names wrap to two lines, then end in "…".
+`PlayerTile`, `PlayerTag`, `RoomCode`. Names wrap to two lines, then end in "…"
+(one line in a crowd). `anyWords` goes on whatever people type: long words break, and right-to-left
+text reads correctly.
 
 **Fonts** are self-hosted in `apps/web/src/fonts` (`OFL.txt`), latin and latin-ext. MUI is the
 component library; `theme.ts` maps the tokens.
@@ -91,11 +95,11 @@ changes a pattern, update it here and log the cycle there.
 
 - **Layout.** The phone fills the viewport: a fluid column, `max-width ~480px`, centered,
   `min-height: 100dvh`, with the primary action in thumb reach. The board fills
-  the screen, its content up to 1800px wide, with `clamp()` type sized for a TV across a room: prompt
+  the screen, its content up to 1800px wide (from 2500px on the whole board is scaled up instead), with `clamp()` type sized for a TV across a room: prompt
   `clamp(34px, 4.1vw, 78px)`, smaller once answers or results are the thing to read, body from 18px.
   The board's controls sit in a bar that stays on the bottom edge however long the page is, with
   the primary button always at its right end and Close room at its left, followed by the game, the
-  round and any hint.
+  round and any hint. In a window under 520px high, or zoomed in that far, the bar scrolls with the page.
 - **Contrast (WCAG AA).** Every text pair is at least 4.5:1, every outline 3:1. Tap targets are at least 44px, with one `h1` per screen.
 - **No hardcoded host or cap** (the VITE_WS_URL rule). The join line comes from
   `window.location.host`; player-count copy comes from the picked game's `maxPlayers`.
@@ -113,11 +117,12 @@ changes a pattern, update it here and log the cycle there.
 
 ### Host board
 
-- **Lobby.** "Join at `<host>/<CODE>`" over the room code, `clamp(130px, 13.6vw, 260px)`, the largest
+- **Lobby.** "Join at `<host>/<CODE>`" over the room code, `clamp(130px, 16.6vw, 300px)`, the largest
   thing on the board. Beside it, "Pick a game": a panel per game (icon, name, player range, one
   line). The picked one gets a light outline and a check, and opens up with its how-to-play steps and
   its questions. Along the foot, who is in the room: up to 6 players get a panel each with a large
-  tile, and the free places of that row are dashed; past that, compact name rows, laid out for 50. In
+  tile, and the free places of that row are dashed (their height follows the window's, so the row
+  stays above the bar on a laptop); past that, compact name rows, laid out for 50. In
   game and on standings, the code moves to the top-right corner beside the question, with a small
   "join at `<host>/<CODE>`" line, since latecomers join as spectators.
 - **Questions.** In the picked game, "Customize questions" opens the shared `PromptSetEditor` in place
@@ -132,11 +137,11 @@ changes a pattern, update it here and log the cycle there.
   since the host view is the strictest.
 - **Answers.** A panel per answer in 2 to 4 columns, with a dashed strip "Who wrote this?". Past 6
   answers, and past 80 characters, the type steps down so that 12 fit a TV.
-- **Results.** Guess Who keeps the question up and fills each strip with its author's colour, name and
-  round points. Most Likely To puts the winner (or every tied winner) on a block of their colour
+- **Results.** Guess Who keeps the question up and fills each strip with its author's colour, name.
+  Most Likely To puts the winner (or every tied winner; four or more in pairs, under one line) on a block of their colour
   beside a ranked bar per player; a full bar would be every vote. No votes, no bar.
 - **Standings.** One ranked table (`RoundStandings`) along the foot of the result, an entry per
-  player: `#`, Player, Total; "This round" (`+N` or `0`) is read out, since the result above shows it.
+  player: `#`, Player, `+N` for this round (a 0 is only read out), Total.
   Competition ranking (1, 1, 3); every player on the top total above 0 is on the light fill, or on
   their own colour, larger, once the set is over. The bottom bar reads `Round N of M` in play and
   `Round N of M · standings` after (`Round N` / `Round N · standings` when the set is unbounded),
@@ -155,7 +160,7 @@ changes a pattern, update it here and log the cycle there.
 - **Waiting room.** The header (wordmark and code, plus the game and your standing between rounds),
   your own tile and name, "Leave room", "You’re in. Waiting for the host to start.", "Next up: `<game>`" with its
   how-to-play, "In the room (N)" with yours marked "(you)", and a foot note
-  that the phone can be locked for 3 minutes. Leave room confirms, sends `leave` and returns to
+  that the seat is kept for 3 minutes if the phone is locked. Leave room confirms, sends `leave` and returns to
   the join form; it forgets the room's token and saved name only if the link was live (else
   the seat is reaped after the grace window, or a rejoin reclaims it).
 - **Act.** Collect is a large white field plus *Send answer*; once sent, a large check says it
@@ -170,7 +175,7 @@ changes a pattern, update it here and log the cycle there.
   with your guess, right or wrong, over its author's strip. Most Likely To shows the counts-only
   tally, under your own large tile and "The room picked you" if you won. Who voted
   for whom is never shown.
-- **Standings.** The compact `SessionStandings` "Overall" list shares the board's ranking and
+- **Standings.** The compact `SessionStandings` "Standings" list shares the board's ranking and
   top-total rule; the lead rows are on the light fill.
 
 ## Screens

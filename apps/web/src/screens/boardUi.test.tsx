@@ -87,6 +87,8 @@ describe('one ranked standings table (UX-1)', () => {
       ['2', 'Ada', '0', '4'],
       ['3', 'Cy', '+1', '1'],
     ]);
+    // Drawn, not only read out: the board shows a skipper's points nowhere else.
+    expect(getComputedStyle(within(table).getByText('+1')).position).not.toBe('absolute');
   });
 
   it('highlights the leader row', () => {
@@ -148,12 +150,12 @@ describe('board chrome (UX-1)', () => {
     expect(screen.getByText(`join at ${window.location.host}/WXYZ`)).toBeTruthy();
   });
 
-  it('Close room stands apart from the round controls, still confirmed', async () => {
+  it('Close room starts the bar, before the round controls, and is confirmed', async () => {
     const user = userEvent.setup();
     const t = renderHost(frame({ phase: 'IN_GAME', gameView: null }));
     const leave = screen.getByRole('button', { name: 'Close room' });
     const endGame = screen.getByRole('button', { name: /end round/i });
-    expect(leave.parentElement).not.toBe(endGame.parentElement); // not in the action row
+    expect(leave.compareDocumentPosition(endGame)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await user.click(leave);
     expect(t.sent).not.toContainEqual({ type: 'leave' }); // nothing until confirmed
     await user.click(

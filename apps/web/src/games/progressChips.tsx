@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../components/board.js';
 import { Icon } from '../components/icons.js';
-import { PlayerTile, fillIn, nameLines, panel } from '../components/pieces.js';
+import { PlayerTile, fillIn, nameLine, nameLines, panel } from '../components/pieces.js';
 import { srOnly } from '../components/surface.js';
 import { nameOf } from '../players.js';
 import { tokens } from '../tokens.js';
@@ -106,7 +106,7 @@ function CompactEntry({ id, done, players }: EntryProps): ReactNode {
         players={players}
         sx={{ fontSize: '.85em', ...(done ? {} : emptyTile) }}
       />
-      <Box component="span" sx={{ ...nameLines, WebkitLineClamp: 1, fontWeight: 650 }}>
+      <Box component="span" sx={{ ...nameLine, fontWeight: 650 }}>
         {nameOf(id, players)}
       </Box>
       {done ? (
@@ -124,13 +124,13 @@ function CompactEntry({ id, done, players }: EntryProps): ReactNode {
 function columnsFor(total: number, compact: boolean): number {
   if (compact || total > 10) {
     return total <= 6
-      ? 6
+      ? Math.max(total, 4)
       : total <= 8
         ? 8
         : total <= 12
           ? 6
           : total <= 24
-            ? Math.ceil(total / 3)
+            ? Math.max(6, Math.ceil(total / 3))
             : 10;
   }
   return total <= 4 ? Math.max(total, 3) : total <= 6 ? 3 : total <= 8 ? 4 : 5;
@@ -178,7 +178,7 @@ export function ActedProgress({
             xs: 'repeat(2, minmax(0, 1fr))',
             md: `repeat(${columns}, minmax(0, 1fr))`,
           },
-          gridAutoRows: compact ? 'auto' : 'minmax(clamp(76px, 7vw, 130px), 1fr)',
+          gridAutoRows: compact ? 'auto' : 'minmax(clamp(72px, min(7vw, 11vh), 130px), 1fr)',
           maxHeight: compact ? 'none' : { md: `${Math.ceil(ids.length / columns) * 17}vw` },
           gap: compact ? 'clamp(8px, .75vw, 14px)' : 'clamp(10px, 1vw, 20px)',
           m: 0,
@@ -187,7 +187,7 @@ export function ActedProgress({
           fontSize: compact
             ? 'clamp(18px, 1.45vw, 28px)'
             : columns > 5
-              ? 'clamp(19px, 1.75vw, 33px)'
+              ? 'clamp(18px, min(1.75vw, 2.6vh), 33px)'
               : 'clamp(24px, 2.4vw, 46px)',
         }}
       >

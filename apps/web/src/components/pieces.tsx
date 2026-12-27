@@ -38,6 +38,23 @@ export const nameLines = {
   WebkitLineClamp: 2,
   overflow: 'hidden',
   overflowWrap: 'anywhere',
+  unicodeBidi: 'plaintext',
+} as const;
+
+/** What people type: a long word breaks, and right-to-left text keeps its punctuation in place. */
+export const anyWords = {
+  minWidth: 0,
+  overflowWrap: 'anywhere',
+  unicodeBidi: 'plaintext',
+} as const;
+
+/** For a crowd: one line, cut where the space ends. */
+export const nameLine = {
+  minWidth: 0,
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  unicodeBidi: 'plaintext',
 } as const;
 
 /** The first visible character of a name, kept whole for emoji and combining marks. */
@@ -100,12 +117,13 @@ export function PlayerTag({
         alignItems: 'center',
         gap: '.55em',
         minWidth: 0,
+        maxWidth: '100%',
         fontWeight: 600,
         lineHeight: 1.15,
       }}
     >
       <PlayerTile id={id} players={players} sx={{ fontSize: '.8em' }} />
-      <Box component="span" sx={{ ...nameLines, ...(oneLine ? { WebkitLineClamp: 1 } : {}) }}>
+      <Box component="span" sx={oneLine ? nameLine : nameLines}>
         {nameOf(id, players)}
         {suffix}
       </Box>
@@ -116,10 +134,10 @@ export function PlayerTag({
 // The room code's sizes: a phone's header, the board's in-game corner, the join form, and the
 // lobby hero, which is the largest thing on the TV so the room can read it from the couch.
 const codeSize = {
-  small: { fontSize: 22 },
+  small: { fontSize: tokens.type.heading },
   corner: { fontSize: 'clamp(26px, 2.3vw, 44px)' },
   form: { fontSize: 48 },
-  hero: { fontSize: { xs: 'min(27vw, 130px)', sm: 'clamp(130px, 13.6vw, 260px)' } },
+  hero: { fontSize: { xs: 'min(27vw, 130px)', sm: 'clamp(130px, 16.6vw, 300px)' } },
 } as const;
 
 /** The room code. */

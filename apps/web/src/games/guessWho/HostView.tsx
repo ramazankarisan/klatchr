@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../../components/board.js';
-import { fillIn, inColor, nameLines, panel } from '../../components/pieces.js';
+import { anyWords, fillIn, inColor, nameLines, panel } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { playerMark, tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
@@ -58,7 +58,7 @@ function AnswerPanel({
           lineHeight: 1.18,
         }}
       >
-        <Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere', textWrap: 'pretty' }}>
+        <Box component="span" sx={{ ...anyWords, textWrap: 'pretty' }}>
           {text}
         </Box>
       </Box>
@@ -95,7 +95,10 @@ function AnswerGrid({
           md: `repeat(${columns}, minmax(0, 1fr))`,
         },
         // Few answers share the height; they stop growing before they look empty.
-        maxHeight: { md: `${Math.ceil(count / columns) * 24}vw` },
+        maxHeight: {
+          sm: `${Math.ceil(count / 3) * 48}vw`,
+          md: `${Math.ceil(count / columns) * 24}vw`,
+        },
         gap: dense ? 'clamp(10px, .85vw, 18px)' : 'clamp(12px, 1.3vw, 26px)',
       }}
     >
@@ -106,22 +109,6 @@ function AnswerGrid({
 
 // Past this many answers the board sets them smaller, so three rows fit a TV.
 const ROOMY_MAX = 6;
-
-const pointsOf = (v: RevealView, id: string): number =>
-  v.scores.find((s) => s.playerId === id)?.points ?? 0;
-
-/** What the author scored this round, at the end of their strip. Nothing for a 0: the round is
- * fun for them too. */
-function RoundPoints({ points, short }: { points: number; short: boolean }): ReactNode {
-  return points === 0 ? null : (
-    <Box
-      component="span"
-      sx={{ ml: 'auto', pl: 1.5, whiteSpace: 'nowrap', fontWeight: 600, fontSize: '.55em' }}
-    >
-      {short ? `+${points}` : `${points} ${points === 1 ? 'point' : 'points'}`}
-    </Box>
-  );
-}
 
 function RevealBoard({
   v,
@@ -155,7 +142,6 @@ function RevealBoard({
               <Box component="span" sx={nameLines}>
                 {nameOf(card.authorId, players)}
               </Box>
-              <RoundPoints points={pointsOf(v, card.authorId)} short={dense} />
             </Box>
           </AnswerPanel>
         ))}

@@ -127,7 +127,7 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
   const n = frame.players.length;
   const count =
     n === 0
-      ? 'Nobody here yet'
+      ? 'Nobody here yet. Players join on their phones.'
       : game === undefined
         ? `${n} in the room`
         : n > game.maxPlayers
@@ -155,7 +155,7 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
           const dim = p.spectator ? { opacity: 0.65 } : {};
           return large ? (
             <Box key={p.id} sx={{ ...panel, ...place, ...dim }}>
-              <PlayerTile id={p.id} players={frame.players} sx={{ fontSize: '1.75em' }} />
+              <PlayerTile id={p.id} players={frame.players} sx={{ fontSize: '1.6em' }} />
               <Box component="span" sx={{ ...nameLines, fontWeight: 600 }}>
                 {name}
               </Box>
@@ -204,9 +204,10 @@ const place = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '.45em',
-  minHeight: 'clamp(120px, 10.4vw, 200px)',
+  minHeight: 'clamp(96px, min(10.4vw, 14vh), 152px)',
   p: '.6em',
-  fontSize: 'clamp(19px, 1.75vw, 33px)',
+  // By height too: on a short laptop screen the whole row stays above the bar.
+  fontSize: 'clamp(18px, min(1.75vw, 2.5vh), 27px)',
   lineHeight: 1.1,
   textAlign: 'center',
 } as const;
