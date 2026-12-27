@@ -1,7 +1,7 @@
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
 import { Icon } from '../../components/icons.js';
-import { PlayerTag, fillIn, inColor, panel } from '../../components/pieces.js';
+import { PlayerTag, anyWords, fillIn, inColor, panel } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { playerMark, tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
@@ -60,7 +60,9 @@ function CollectPhone({
                 <Icon name="check" />
               </Box>
             ) : null}
-            <Typography sx={{ fontWeight: 650, fontSize: 24, textAlign: 'center' }}>
+            <Typography
+              sx={{ fontWeight: 650, fontSize: tokens.type.heading, textAlign: 'center' }}
+            >
               {youSubmitted ? 'Your answer is in.' : 'Skipped. You’ll still guess.'}
             </Typography>
           </Box>
@@ -87,7 +89,9 @@ function CollectPhone({
             onChange={(e) => setText(e.target.value)}
             multiline
             minRows={5}
-            sx={{ '& .MuiOutlinedInput-root': { fontSize: 21, lineHeight: 1.35, p: 2 } }}
+            sx={{
+              '& .MuiOutlinedInput-root': { fontSize: tokens.type.lead, lineHeight: 1.35, p: 2 },
+            }}
           />
           <Button
             type="submit"
@@ -133,7 +137,7 @@ function AnswerPanel({
     <Box sx={{ ...panel, borderColor, overflow: 'hidden' }}>
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Typography
-          sx={{ fontWeight: 600, fontSize: 23, lineHeight: 1.2, overflowWrap: 'anywhere' }}
+          sx={{ fontWeight: 600, fontSize: tokens.type.heading, lineHeight: 1.2, ...anyWords }}
         >
           {text}
         </Typography>
@@ -199,7 +203,7 @@ function GuessPhone({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 1.5,
-                  fontSize: 22,
+                  fontSize: tokens.type.heading,
                 }}
               >
                 <PlayerTag id={author} players={players} />
@@ -209,7 +213,7 @@ function GuessPhone({
                   startIcon={<Icon name="swap" />}
                   onClick={() => setOpenCard(card.id)}
                   aria-label={`Change your guess, ${nameOf(author, players)}`}
-                  sx={{ flex: '0 0 auto', px: 2, fontSize: 18 }}
+                  sx={{ flex: '0 0 auto', px: 2, fontSize: tokens.type.body }}
                 >
                   Change
                 </Button>
@@ -220,7 +224,7 @@ function GuessPhone({
                 color="inherit"
                 startIcon={<Icon name="people" />}
                 onClick={() => setOpenCard(card.id)}
-                sx={{ minHeight: 56, fontSize: 19 }}
+                sx={{ minHeight: 56, fontSize: tokens.type.body }}
               >
                 Choose a name
               </Button>
@@ -257,7 +261,7 @@ function YourGuess({
         display: 'flex',
         alignItems: 'center',
         gap: 0.75,
-        fontSize: 18,
+        fontSize: tokens.type.body,
         fontWeight: 600,
         color: right ? tokens.color.good : tokens.color.bad,
       }}
@@ -277,7 +281,7 @@ function RevealPhone({
   return (
     <PlayerResults value={points} unit="correct this round">
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Typography variant="h3" sx={{ fontSize: 24, lineHeight: 1.1 }}>
+        <Typography variant="h3" sx={{ fontSize: tokens.type.heading, lineHeight: 1.1 }}>
           {v.prompt}
         </Typography>
         {v.cards.map((card) => (
@@ -292,9 +296,9 @@ function RevealPhone({
                   ...fillIn,
                   p: '7px 16px',
                   fontWeight: 700,
-                  fontSize: 23,
+                  fontSize: tokens.type.heading,
                   lineHeight: 1.2,
-                  overflowWrap: 'anywhere',
+                  ...anyWords,
                 }}
               >
                 {nameOf(card.authorId, players)}

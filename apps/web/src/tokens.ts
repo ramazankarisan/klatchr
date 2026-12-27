@@ -36,6 +36,14 @@ export const tokens = {
     '#D9AB6B',
   ],
   font: 'Gabarito, system-ui, -apple-system, "Segoe UI", sans-serif',
+  /** The phone's text sizes, one per role. The TV's (`tvType`, board.tsx) scale with its screen. */
+  type: {
+    body: 18, // sentences, labels, small buttons
+    lead: 20, // buttons, fields, rows of names
+    heading: 24, // an answer, a section's title
+    title: 28, // the question, a state
+    page: 38, // the join form's title
+  },
   radius: { card: 14, control: 12 },
 } as const;
 

@@ -70,4 +70,11 @@ describe('results board', () => {
     expect(screen.getAllByText('Ada').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Bo').length).toBeGreaterThan(0);
   });
+
+  it('names a wide tie once, over all its winners', () => {
+    const tied = ['p1', 'p2', 'p3', 'p4'].map((playerId) => ({ playerId, points: 1 }));
+    renderHost({ phase: 'results', prompt: 'Most likely to nap?', tally: tied });
+    expect(screen.getByText('Most likely: a tie of 4')).toBeTruthy();
+    expect(screen.getAllByText('1 of 4 votes')).toHaveLength(4);
+  });
 });

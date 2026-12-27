@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../../components/board.js';
-import { fillIn, inColor } from '../../components/pieces.js';
+import { fillIn, inColor, nameLine, nameLines } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
@@ -26,8 +26,17 @@ function VoteBoard({
   );
 }
 
-/** A lone winner's name, as large as its length lets it stay whole. */
-function soloSize(name: string): string {
+// Up to this many tied winners stack in one column.
+const STACK_MAX = 3;
+
+/** A winner's name, as large as its block and its length let it stay whole. */
+function nameSize(name: string, size: 'alone' | 'stack' | 'pair'): string {
+  if (size === 'pair') {
+    return 'clamp(21px, 1.7vw, 33px)';
+  }
+  if (size === 'stack') {
+    return name.length <= 8 ? 'clamp(30px, 3.4vw, 65px)' : 'clamp(24px, 2.4vw, 46px)';
+  }
   if (name.length <= 5) {
     return 'clamp(56px, 8.4vw, 160px)';
   }
@@ -43,47 +52,95 @@ function Winner({
   id,
   points,
   total,
-  alone,
+  size,
+  oneLine,
   players,
 }: {
   id: string;
   points: number;
   total: number;
-  /** Not a tie: the block has the whole height, so the name can be larger. */
-  alone: boolean;
+  /** How much room the block has: the whole height, a share of it, or half the width too. */
+  size: 'alone' | 'stack' | 'pair';
+  /** Many tied: a long name is cut here, and stands whole in the tally beside it. */
+  oneLine: boolean;
   players: readonly PublicPlayer[];
 }): ReactNode {
+  const pair = size === 'pair';
   return (
     <Box
       sx={{
         ...inColor(id, players),
         ...fillIn,
-        flex: 1,
         minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        gap: '.3em',
-        p: 'clamp(14px, 1.7vw, 32px)',
+        gap: pair ? '.15em' : '.3em',
+        p: pair ? 'clamp(6px, .5vw, 12px) clamp(10px, 1vw, 20px)' : 'clamp(14px, 1.7vw, 32px)',
         borderRadius: `${tokens.radius.card}px`,
-        fontSize: alone ? tvType.title : tvType.body,
+        fontSize:
+          size === 'alone' ? tvType.title : pair ? 'clamp(17px, 1.25vw, 24px)' : tvType.body,
         lineHeight: 1.15,
       }}
     >
-      <Box component="span">Most likely</Box>
+      {pair ? null : <Box component="span">Most likely</Box>}
       <Box
         component="span"
         sx={{
           fontWeight: 750,
-          fontSize: alone ? soloSize(nameOf(id, players)) : 'clamp(30px, 3.4vw, 65px)',
-          lineHeight: 1,
-          overflowWrap: 'anywhere',
+          ...(oneLine ? nameLine : nameLines),
+          fontSize: nameSize(nameOf(id, players), size),
+          lineHeight: 1.05,
         }}
       >
         {nameOf(id, players)}
       </Box>
       <Box component="span">
         {points} of {total} votes
+      </Box>
+    </Box>
+  );
+}
+
+/** The top of the vote: one block, a stack of two or three, or a wider tie in pairs under one
+ * shared line, so the blocks stay short enough for a TV. */
+function Winners({
+  winners,
+  total,
+  players,
+}: {
+  winners: ResultsView['tally'];
+  total: number;
+  players: readonly PublicPlayer[];
+}): ReactNode {
+  const size = winners.length === 1 ? 'alone' : winners.length > STACK_MAX ? 'pair' : 'stack';
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, .8vw, 14px)' }}>
+      {size === 'pair' ? (
+        <Box component="span" sx={{ fontSize: tvType.body, fontWeight: 650 }}>
+          Most likely: a tie of {winners.length}
+        </Box>
+      ) : null}
+      <Box
+        sx={{
+          flex: 1,
+          display: 'grid',
+          gridTemplateColumns: `repeat(${size === 'pair' ? 2 : 1}, minmax(0, 1fr))`,
+          gridAutoRows: '1fr',
+          gap: 'inherit',
+        }}
+      >
+        {winners.map((w) => (
+          <Winner
+            key={w.playerId}
+            id={w.playerId}
+            points={w.points}
+            total={total}
+            size={size}
+            oneLine={winners.length > 6}
+            players={players}
+          />
+        ))}
       </Box>
     </Box>
   );
@@ -112,29 +169,7 @@ function ResultsBoard({
           gap: 'clamp(18px, 2.4vw, 46px)',
         }}
       >
-        {winners.length > 0 ? (
-          <Box
-            sx={{
-              display: 'flex',
-              // Two or three winners stack; a wider tie wraps into pairs.
-              ...(winners.length > 3
-                ? { flexWrap: 'wrap', '& > *': { flexBasis: '40%' } }
-                : { flexDirection: 'column' }),
-              gap: 'clamp(8px, .8vw, 14px)',
-            }}
-          >
-            {winners.map((w) => (
-              <Winner
-                key={w.playerId}
-                id={w.playerId}
-                points={w.points}
-                total={total}
-                alone={winners.length === 1}
-                players={players}
-              />
-            ))}
-          </Box>
-        ) : null}
+        {winners.length > 0 ? <Winners winners={winners} total={total} players={players} /> : null}
         <TallyBars rows={v.tally} players={players} board />
       </Box>
     </BoardStack>

@@ -17,10 +17,15 @@ import { PhoneLobby } from './phoneLobby.js';
 function Brand({ code, you }: { code: string; you?: ReactNode }): ReactNode {
   return (
     <Box
-      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 21 }}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        fontSize: tokens.type.lead,
+      }}
     >
       {you ?? (
-        <Typography variant="h3" component="p" sx={{ fontSize: 24 }}>
+        <Typography variant="h3" component="p" sx={{ fontSize: tokens.type.heading }}>
           Klatchr
         </Typography>
       )}
@@ -44,7 +49,7 @@ function SessionLine({ frame, id }: { frame: ViewFrame; id: string }): ReactNode
         display: 'flex',
         alignItems: 'center',
         gap: 2,
-        fontSize: 18,
+        fontSize: tokens.type.body,
         color: tokens.color.textSoft,
         fontVariantNumeric: 'tabular-nums',
       }}
@@ -52,7 +57,7 @@ function SessionLine({ frame, id }: { frame: ViewFrame; id: string }): ReactNode
       <Box component="span">Round {frame.round}</Box>
       {scores.length > 0 ? (
         <Box component="span">
-          #{rank} of {scores.length} · {mine} pts
+          Place {rank} of {scores.length} · {mine} {mine === 1 ? 'point' : 'points'}
         </Box>
       ) : null}
     </Box>
@@ -71,10 +76,12 @@ function Centered({ title, body }: { title: string; body: string }): ReactNode {
         gap: 1,
       }}
     >
-      <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.15 }}>
+      <Typography variant="h2" sx={{ fontSize: tokens.type.title, lineHeight: 1.15 }}>
         {title}
       </Typography>
-      <Typography sx={{ color: tokens.color.textSoft, fontSize: 20 }}>{body}</Typography>
+      <Typography sx={{ color: tokens.color.textSoft, fontSize: tokens.type.lead }}>
+        {body}
+      </Typography>
     </Box>
   );
 }
@@ -154,7 +161,7 @@ export function PlayerScreen({
 
   // B1: at SCORES the round is over. A natural finish left the game on reveal/results
   // (its terminal step) — keep showing it, that's your result. A host abort left it
-  // mid-round, so show a "that's a wrap" instead of the stale form. Overall either way.
+  // mid-round, so show a "that's a wrap" instead of the stale form. Standings either way.
   if (frame.phase === 'SCORES') {
     const terminal = views !== null && views.hostStep(frame.gameView).advance === null;
     const anyScores = frame.sessionScores.some((s) =>
@@ -165,7 +172,11 @@ export function PlayerScreen({
         {header}
         {terminal ? play() : <Centered title="Round over" body="The host ended the round." />}
         {anyScores ? (
-          <SessionStandings scores={frame.sessionScores} players={frame.players} title="Overall" />
+          <SessionStandings
+            scores={frame.sessionScores}
+            players={frame.players}
+            title="Standings"
+          />
         ) : null}
       </Phone>
     );

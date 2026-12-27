@@ -89,7 +89,7 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     );
     render(withTheme(<PlayerScreen transport={t} onExit={() => {}} />));
     expect(screen.getByText(/round 2/i)).toBeTruthy();
-    expect(screen.getByText(/#2 of 2/i)).toBeTruthy(); // b is second with 4 pts
+    expect(screen.getByText(/place 2 of 2/i)).toBeTruthy(); // b is second with 4 pts
   });
 
   it('B1 the player gets a game-over screen + overall standings at SCORES', () => {
@@ -108,7 +108,7 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     );
     render(withTheme(<PlayerScreen transport={t} onExit={() => {}} />));
     expect(screen.getByText(/round over/i)).toBeTruthy();
-    expect(screen.getByText(/overall/i)).toBeTruthy(); // the cumulative standings
+    expect(screen.getByText('Standings')).toBeTruthy(); // the cumulative standings
   });
 
   it('B6 a ghost score id (not on the roster) never shows on the board or rank', () => {
@@ -129,7 +129,7 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     render(withTheme(<PlayerScreen transport={t} onExit={() => {}} />));
     expect(screen.queryByText(/ghost-0123456789/)).toBeNull(); // no raw id
     expect(screen.queryByText(/\(left\)/)).toBeNull(); // filtered, not labelled
-    expect(screen.getByText(/#2 of 2/i)).toBeTruthy(); // ghost excluded from the count
+    expect(screen.getByText(/place 2 of 2/i)).toBeTruthy(); // ghost excluded from the count
   });
 
   it('B3 the host board shows the running game name in-game', () => {

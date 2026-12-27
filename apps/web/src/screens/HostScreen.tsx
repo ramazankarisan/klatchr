@@ -119,7 +119,7 @@ export function HostScreen({
   // F3: Start is blocked while Customize is open with an empty list; after a spent set the
   // picker prompts a re-pick to start a fresh session. The most specific hint wins.
   const hint = customizeBlocked
-    ? 'Add a question, or close Customize to use the built-in set.'
+    ? 'Add a question, or press Done to use the built-in ones.'
     : exhausted && showPicker
       ? 'Pick a game to play again.'
       : startHint(controlFrame);

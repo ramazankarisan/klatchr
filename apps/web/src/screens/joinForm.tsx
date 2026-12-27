@@ -28,7 +28,12 @@ function LinkedRoom({ code, onClear }: { code: string; onClear: () => void }): R
         <Typography sx={{ fontWeight: 600 }}>Joining room</Typography>
         <RoomCode code={code} size="form" />
       </Box>
-      <Button variant="outlined" color="inherit" onClick={onClear} sx={{ fontSize: 17 }}>
+      <Button
+        variant="outlined"
+        color="inherit"
+        onClick={onClear}
+        sx={{ fontSize: tokens.type.body }}
+      >
         Not this room?
       </Button>
     </Box>
@@ -70,11 +75,11 @@ export function JoinForm({
         color="inherit"
         onClick={onBack}
         startIcon={<Icon name="back" />}
-        sx={{ alignSelf: 'flex-start', fontSize: 17, px: 1.75 }}
+        sx={{ alignSelf: 'flex-start', fontSize: tokens.type.body, px: 1.75 }}
       >
         Back
       </Button>
-      <Typography variant="h2" component="h1" sx={{ fontSize: 38, lineHeight: 1.1 }}>
+      <Typography variant="h2" component="h1" sx={{ fontSize: tokens.type.page, lineHeight: 1.1 }}>
         Join a room
       </Typography>
       {linked !== null ? (

@@ -36,11 +36,14 @@ export function PhoneProgress({
       aria-live="polite"
       sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}
     >
-      <Typography component="span" sx={{ fontSize: 22, fontWeight: 650 }}>
+      <Typography component="span" sx={{ fontSize: tokens.type.heading, fontWeight: 650 }}>
         {label}
       </Typography>
       <ProgressBar done={n} total={m} label={label} height={10} />
-      <Typography component="span" sx={{ fontSize: 18, color: tokens.color.textSoft }}>
+      <Typography
+        component="span"
+        sx={{ fontSize: tokens.type.body, color: tokens.color.textSoft }}
+      >
         {next}
       </Typography>
     </Box>

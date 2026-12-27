@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../components/board.js';
 import { srOnly } from '../components/surface.js';
+import { tokens } from '../tokens.js';
 import type { GameOption } from './registry.js';
 
 /** The TV lobby's how-to-play (UX-2): the three steps inside the picked game, large enough
@@ -29,7 +30,7 @@ export function BoardHowTo({ game }: { game: GameOption }): ReactNode {
 export function PhoneHowTo({ game }: { game: GameOption }): ReactNode {
   return (
     <Box component="section" aria-label={`How to play ${game.name}`}>
-      <Typography variant="h3" component="h3" sx={{ fontSize: 26 }}>
+      <Typography variant="h3" component="h3" sx={{ fontSize: tokens.type.heading }}>
         Next up: {game.name}
       </Typography>
       <Box
@@ -41,7 +42,7 @@ export function PhoneHowTo({ game }: { game: GameOption }): ReactNode {
           display: 'flex',
           flexDirection: 'column',
           gap: 0.75,
-          fontSize: 19,
+          fontSize: tokens.type.body,
           lineHeight: 1.35,
         }}
       >

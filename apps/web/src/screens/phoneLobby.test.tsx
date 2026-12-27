@@ -71,7 +71,7 @@ describe('phone waiting room (UX-2)', () => {
       .map((li) => li.textContent);
     expect(names).toEqual(['Ada', 'Dana (you)', 'Cyrus']);
     expect(screen.getByText('Dana')).toBeTruthy(); // your own card
-    expect(screen.getByText(/lock your phone, and your seat waits 3 minutes/i)).toBeTruthy();
+    expect(screen.getByText(/lock your phone, your seat is kept for 3 minutes/i)).toBeTruthy();
   });
 
   it('Leave room confirms, then sends leave and exits', async () => {

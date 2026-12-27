@@ -26,7 +26,7 @@ export function ReconnectingStrip(): ReactNode {
         py: 1,
         px: 1.5,
         fontWeight: 650,
-        fontSize: 19,
+        fontSize: tokens.type.body,
         color: tokens.color.ink,
         backgroundColor: tokens.color.text,
       }}
@@ -115,10 +115,12 @@ export function Recover({
       >
         !
       </Box>
-      <Typography variant="h2" sx={{ fontSize: 34, lineHeight: 1.15 }}>
+      <Typography variant="h2" sx={{ fontSize: tokens.type.title, lineHeight: 1.15 }}>
         {title}
       </Typography>
-      <Typography sx={{ color: tokens.color.textSoft, fontSize: 20, maxWidth: '30ch' }}>
+      <Typography
+        sx={{ color: tokens.color.textSoft, fontSize: tokens.type.lead, maxWidth: '30ch' }}
+      >
         {body}
       </Typography>
       <Button variant="contained" size="large" sx={{ mt: 1 }} onClick={onAction}>

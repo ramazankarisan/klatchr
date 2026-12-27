@@ -23,8 +23,7 @@ flows, messages, roles or what any view receives.
 - **View-only** holds. The guess board's strips carry no name, and tiles appear only in "Who has
   acted" until the reveal. The board does not say how many guessed an answer: no view has it.
 - Twelve colours times two tile shapes give 24 distinct players.
-- The round's points move from the standings into the reveal's strips, and stay in the table for
-  screen readers.
+- The round's points stay in the standings as `+N`, so that someone who skipped sees theirs too.
 
 ## Implementation
 
@@ -45,5 +44,13 @@ flows, messages, roles or what any view receives.
 - Known limit: 12 answers with several past 80 characters can still scroll a little on a 1080p TV; the
   controls stay in reach.
 - Not taken: hiding the name search in small rooms (removes a control).
+- Independent review of the PR, fixed before merge: a tie of four or more, the last row of the vote board
+  with 13 to 15 players, a skipper's round points.
+- Impeccable's own guides, run one by one after the build: `layout` (lobby players hidden under the bar on
+  a 768px laptop, larger room code), `typeset` (about 20 phone text sizes became 5 roles), `colorize`
+  (no change), `distill` (the tie named once, a repeated sentence in the question editor), `clarify`
+  ("#2 of 6 · 0 pts" is "Place 2 of 6 · 0 points", "Overall" is "Standings", the seat and Done hints),
+  `onboard` (the empty lobby and the empty question list say what to do), `adapt` (4K, tablets, 320px
+  phones, zoom and short windows), `harden` (emoji, right-to-left, long words), `polish`, `document`.
 - Docs checked: `design.md`, `docs/plans/design-changelog.md`, `docs/plans/README.md`,
   `docs/backlog.md`, `README.md` and its screenshots.

@@ -131,7 +131,7 @@ export function PromptSetEditor({
                 variant={added ? 'contained' : 'outlined'}
                 color={added ? 'primary' : 'inherit'}
                 startIcon={<Icon name={added ? 'check' : 'plus'} />}
-                sx={{ px: 1.75, fontSize: 16 }}
+                sx={{ px: 1.75, fontSize: tokens.type.body }}
               >
                 {pack.name}
               </Button>
@@ -161,7 +161,7 @@ export function PromptSetEditor({
           onClick={addCustom}
           disabled={full}
           startIcon={<Icon name="plus" />}
-          sx={{ minHeight: 48, fontSize: 17 }}
+          sx={{ minHeight: 48, fontSize: tokens.type.body }}
         >
           Add
         </Button>
@@ -201,7 +201,7 @@ export function PromptSetEditor({
 
       <Typography sx={{ color: tokens.color.textSoft }}>
         {items.length === 0
-          ? 'No questions yet. The game plays its built-in ones.'
+          ? 'No questions yet. Add a pack, or type your own.'
           : full
             ? `That’s the max of ${MAX_PROMPTS} questions.`
             : `Played in this order, one per round. The game ends after ${items.length} ${items.length === 1 ? 'round' : 'rounds'}.`}
@@ -240,7 +240,7 @@ function SortableRow({
         sx={{
           cursor: 'grab',
           color: tokens.color.textSoft,
-          fontSize: 20,
+          fontSize: tokens.type.lead,
           display: 'grid',
           placeItems: 'center',
           width: 44,
@@ -254,11 +254,13 @@ function SortableRow({
         {index + 1}
       </Typography>
       <Typography sx={{ flex: 1, lineHeight: 1.3 }}>{item.text}</Typography>
-      <Typography sx={{ fontSize: 15, color: tokens.color.textSoft }}>{item.source}</Typography>
+      <Typography sx={{ fontSize: tokens.type.body, color: tokens.color.textSoft }}>
+        {item.source}
+      </Typography>
       <IconButton
         aria-label={`Remove “${item.text}”`}
         onClick={onRemove}
-        sx={{ color: 'inherit', fontSize: 18, width: 44, height: 44 }}
+        sx={{ color: 'inherit', fontSize: tokens.type.body, width: 44, height: 44 }}
       >
         <Icon name="cross" />
       </IconButton>

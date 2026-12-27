@@ -2,7 +2,7 @@ import { Box, Button, InputAdornment, TextField, Typography } from '@mui/materia
 import { type ReactNode, useState } from 'react';
 import { clearOfCode, tvType } from '../components/board.js';
 import { Icon } from '../components/icons.js';
-import { PlayerTag, PlayerTile, nameLines, panel } from '../components/pieces.js';
+import { PlayerTag, PlayerTile, anyWords, nameLines, panel } from '../components/pieces.js';
 import { nameOf } from '../players.js';
 import { playerMark, tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
@@ -31,12 +31,17 @@ export function GameLabel({ name }: { name: string | undefined }): ReactNode {
 export function PhonePrompt({ text, note }: { text: string; note?: ReactNode }): ReactNode {
   return (
     <Box>
-      <Typography variant="h2" sx={{ fontSize: 28, lineHeight: 1.15 }}>
+      <Typography variant="h2" sx={{ fontSize: tokens.type.title, lineHeight: 1.15, ...anyWords }}>
         {text}
       </Typography>
       {note === undefined ? null : (
         <Typography
-          sx={{ color: tokens.color.textSoft, fontSize: 18, mt: 0.75, textWrap: 'balance' }}
+          sx={{
+            color: tokens.color.textSoft,
+            fontSize: tokens.type.body,
+            mt: 0.75,
+            textWrap: 'balance',
+          }}
         >
           {note}
         </Typography>
@@ -61,6 +66,7 @@ export function Prompt({
         sx={{
           fontSize: compact ? 'clamp(28px, 2.9vw, 56px)' : 'clamp(34px, 4.1vw, 78px)',
           lineHeight: 1.1,
+          ...anyWords,
         }}
       >
         {text}
@@ -120,7 +126,7 @@ function NameChip({
         minHeight: 56,
         minWidth: 0,
         p: stacked ? '12px 6px 10px' : '6px 10px',
-        fontSize: 18,
+        fontSize: tokens.type.body,
         lineHeight: 1.15,
         textAlign: stacked ? 'center' : 'left',
         '&:hover': { backgroundColor: tokens.color.control },
@@ -138,7 +144,7 @@ function NameChip({
           component="span"
           sx={{
             display: 'inline-flex',
-            fontSize: 24,
+            fontSize: tokens.type.heading,
             ...(stacked ? { position: 'absolute', top: 8, right: 8 } : { ml: 'auto' }),
           }}
         >
@@ -152,7 +158,7 @@ function NameChip({
 // Up to this many names the picker shows large tiles; past it, compact rows.
 const STACKED_MAX = 8;
 
-/** A search field over the names; `selectedId` fills its name. One tap → onPick. */
+/** A search field over the names; `selectedId` is outlined and ticked. One tap → onPick. */
 export function NamePicker({
   candidates,
   players,
@@ -180,7 +186,10 @@ export function NamePicker({
         slotProps={{
           input: {
             startAdornment: (
-              <InputAdornment position="start" sx={{ color: tokens.color.textSoft, fontSize: 22 }}>
+              <InputAdornment
+                position="start"
+                sx={{ color: tokens.color.textSoft, fontSize: tokens.type.heading }}
+              >
                 <Icon name="search" />
               </InputAdornment>
             ),
@@ -230,10 +239,10 @@ export function PlayerResults({
           </Box>
         ) : null}
         <Box>
-          <Typography variant="h2" sx={{ fontSize: 26, lineHeight: 1.15 }}>
+          <Typography variant="h2" sx={{ fontSize: tokens.type.heading, lineHeight: 1.15 }}>
             Round done
           </Typography>
-          <Typography sx={{ color: tokens.color.textSoft, fontSize: 18 }}>
+          <Typography sx={{ color: tokens.color.textSoft, fontSize: tokens.type.body }}>
             You got {value} {unit}
           </Typography>
         </Box>

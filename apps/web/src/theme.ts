@@ -1,7 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 import { tokens } from './tokens.js';
 
-const { color, font, radius } = tokens;
+const { color, font, radius, type } = tokens;
 
 /** design.md tokens mapped onto an MUI theme: one dark ground, off-white actions. Bright colour is
  * left to the players, so no component here uses any. */
@@ -17,7 +17,7 @@ export const theme = createTheme({
   typography: {
     fontFamily: font,
     fontWeightRegular: 450,
-    body1: { fontSize: 18 },
+    body1: { fontSize: type.body },
     h1: { fontWeight: 700, letterSpacing: '-0.01em' },
     h2: { fontWeight: 650 },
     h3: { fontWeight: 650 },
@@ -56,7 +56,7 @@ export const theme = createTheme({
             boxShadow: `inset 0 0 0 2px ${color.lineSoft}`,
           },
         },
-        sizeLarge: { minHeight: 56, fontSize: 20 },
+        sizeLarge: { minHeight: 56, fontSize: type.lead },
         // A secondary button has a fill and a border, so it reads as a button in a bright room.
         outlined: {
           borderWidth: 2,
@@ -74,7 +74,7 @@ export const theme = createTheme({
           position: 'static',
           transform: 'none',
           marginBottom: 6,
-          fontSize: 18,
+          fontSize: type.body,
           fontWeight: 600,
           color: 'inherit',
           '&.Mui-focused, &.Mui-disabled': { color: 'inherit' },
@@ -86,7 +86,7 @@ export const theme = createTheme({
         root: {
           backgroundColor: color.field,
           color: color.ink,
-          fontSize: 20,
+          fontSize: type.lead,
           '&.Mui-focused': { outline: `3px solid ${color.text}`, outlineOffset: 2 },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: color.ink },
         },
@@ -95,7 +95,7 @@ export const theme = createTheme({
       },
     },
     MuiFormHelperText: {
-      styleOverrides: { root: { margin: '6px 0 0', fontSize: 17, color: color.textSoft } },
+      styleOverrides: { root: { margin: '6px 0 0', fontSize: type.body, color: color.textSoft } },
     },
     MuiDialog: {
       styleOverrides: {
@@ -107,8 +107,8 @@ export const theme = createTheme({
         },
       },
     },
-    MuiDialogTitle: { styleOverrides: { root: { fontWeight: 650, fontSize: 28 } } },
-    MuiDialogContentText: { styleOverrides: { root: { color: color.text, fontSize: 19 } } },
+    MuiDialogTitle: { styleOverrides: { root: { fontWeight: 650, fontSize: type.title } } },
+    MuiDialogContentText: { styleOverrides: { root: { color: color.text, fontSize: type.body } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '8px 16px 16px', gap: 8 } } },
   },
 });

@@ -110,7 +110,11 @@ export function Board({
   return (
     <Box
       sx={{
-        minHeight: '100dvh',
+        minHeight: 'calc(100dvh / var(--board-zoom, 1))',
+        zoom: 'var(--board-zoom, 1)',
+        // The sizes stop growing at 1080p, so a wider desktop scales the whole board.
+        '@media (min-width: 2500px)': { '--board-zoom': '1.33' },
+        '@media (min-width: 3400px)': { '--board-zoom': '2' },
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -158,6 +162,8 @@ export function Board({
             zIndex: 1,
             backgroundColor: tokens.color.ground,
             borderTop: `2px solid ${tokens.color.line}`,
+            // Zoomed in or in a very short window, a fixed bar would cover what it belongs to.
+            '@media (max-height: 520px)': { position: 'static' },
             px: gutter,
             py: 'clamp(12px, 1.1vw, 22px)',
             ...(reconnecting ? dimWhileReconnecting : {}),

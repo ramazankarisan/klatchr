@@ -67,7 +67,7 @@ describe('host customize questions (Cycle 11)', () => {
     expect(start().hasAttribute('disabled')).toBe(false); // built-in path: Start works
     await user.click(screen.getByRole('button', { name: /customize/i })); // open, list empty
     expect(start().hasAttribute('disabled')).toBe(true);
-    expect(screen.getByText(/add a question, or close customize/i)).toBeTruthy();
+    expect(screen.getByText(/add a question, or press done/i)).toBeTruthy();
   });
 
   it('F1 rehydrates a cached authored set so the disclosure reflects it, not "built-in"', () => {

@@ -55,7 +55,7 @@ export function SessionStandings({
   );
   return (
     <Box>
-      <Typography variant="h3" component="h2" sx={{ fontSize: 26, mb: 1.25 }}>
+      <Typography variant="h3" component="h2" sx={{ fontSize: tokens.type.heading, mb: 1.25 }}>
         {title}
       </Typography>
       <Box
@@ -64,7 +64,7 @@ export function SessionStandings({
           m: 0,
           p: 0,
           listStyle: 'none',
-          fontSize: 20,
+          fontSize: tokens.type.lead,
           display: 'flex',
           flexDirection: 'column',
           gap: 1,
@@ -100,6 +100,8 @@ export function SessionStandings({
   );
 }
 
+const soft = { color: tokens.color.textSoft } as const;
+
 interface StandingRow {
   playerId: string;
   round: number;
@@ -130,8 +132,8 @@ const CROWD_MIN = 12;
 /**
  * The board's one ranked standings table at the end of a round (UX-1): rank, player,
  * "This round" (+N, or a quiet 0) and "Total", the leaders on the light fill. It runs along the
- * foot of the result as one entry per player: rank, name, total. The headings and "This round" are
- * read out, not drawn, since the result above shows them. Public by nature: it shows only on the
+ * foot of the result as one entry per player: rank, name, "+N", total. The headings and a 0 are
+ * read out, not drawn. Public by nature: it shows only on the
  * SCORES screen, after the round's reveal, so mid-round scores never spoil it.
  */
 export function RoundStandings({
@@ -224,8 +226,10 @@ export function RoundStandings({
               <Box component="td" sx={{ flex: 1, minWidth: 0 }}>
                 <PlayerTag id={r.playerId} players={players} oneLine={!roomy} />
               </Box>
-              {/* Read out only: the result above already shows what each player got. */}
-              <Box component="td" sx={srOnly}>
+              <Box
+                component="td"
+                sx={r.round > 0 ? { fontSize: '.85em', ...(lead ? {} : soft) } : srOnly}
+              >
                 {r.round > 0 ? `+${r.round}` : '0'}
               </Box>
               <Box

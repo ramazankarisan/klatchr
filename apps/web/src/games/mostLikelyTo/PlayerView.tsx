@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { PlayerTile } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
+import { tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
 import { PhoneProgress } from '../phoneProgress.js';
 import { NamePicker, PhonePrompt, PlayerResults, TallyBars, gamePlayerView } from '../viewKit.js';
@@ -72,10 +73,10 @@ function ResultsPhone({
           }}
         >
           <PlayerTile id={youId} players={players} sx={{ fontSize: 88 }} />
-          <Typography variant="h2" sx={{ fontSize: 36, lineHeight: 1.15, mt: 3 }}>
+          <Typography variant="h2" sx={{ fontSize: tokens.type.title, lineHeight: 1.15, mt: 3 }}>
             The room picked you
           </Typography>
-          <Typography sx={{ fontSize: 22, mt: 0.5 }}>
+          <Typography sx={{ fontSize: tokens.type.heading, mt: 0.5 }}>
             {points} of {total} votes
           </Typography>
         </Box>
