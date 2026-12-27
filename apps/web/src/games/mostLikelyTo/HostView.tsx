@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import type { ReactNode } from 'react';
-import { tvType } from '../../components/board.js';
+import { tv, tvType } from '../../components/board.js';
 import { fillIn, inColor, nameLine, nameLines } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import { tokens } from '../../tokens.js';
@@ -32,19 +32,15 @@ const STACK_MAX = 3;
 /** A winner's name, as large as its block and its length let it stay whole. */
 function nameSize(name: string, size: 'alone' | 'stack' | 'pair'): string {
   if (size === 'pair') {
-    return 'clamp(21px, 1.7vw, 33px)';
+    return tv(21, 1.7, 33);
   }
   if (size === 'stack') {
-    return name.length <= 8 ? 'clamp(30px, 3.4vw, 65px)' : 'clamp(24px, 2.4vw, 46px)';
+    return name.length <= 8 ? tv(30, 3.4, 65) : tv(24, 2.4, 46);
   }
   if (name.length <= 5) {
-    return 'clamp(56px, 8.4vw, 160px)';
+    return tv(56, 8.4, 160);
   }
-  return name.length <= 7
-    ? 'clamp(48px, 5.6vw, 106px)'
-    : name.length <= 11
-      ? 'clamp(38px, 4vw, 76px)'
-      : 'clamp(28px, 2.8vw, 54px)';
+  return name.length <= 7 ? tv(48, 5.6, 106) : name.length <= 11 ? tv(38, 4, 76) : tv(28, 2.8, 54);
 }
 
 /** A winner: their name large on their own colour. */
@@ -78,8 +74,7 @@ function Winner({
         gap: pair ? '.15em' : '.3em',
         p: pair ? 'clamp(6px, .5vw, 12px) clamp(10px, 1vw, 20px)' : 'clamp(14px, 1.7vw, 32px)',
         borderRadius: `${tokens.radius.card}px`,
-        fontSize:
-          size === 'alone' ? tvType.title : pair ? 'clamp(17px, 1.25vw, 24px)' : tvType.body,
+        fontSize: size === 'alone' ? tvType.title : pair ? tv(17, 1.25, 24) : tvType.body,
         lineHeight: 1.15,
       }}
     >

@@ -3,7 +3,7 @@ import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { playerMark, tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
-import { tvType } from './board.js';
+import { tv, tvType } from './board.js';
 import { PlayerTag, inColor, panel } from './pieces.js';
 import { srOnly } from './surface.js';
 
@@ -154,17 +154,13 @@ export function RoundStandings({
   }
   const roomy = rows.length <= ROOMY_MAX;
   const crowd = rows.length > CROWD_MIN;
-  const size = crowd
-    ? 'clamp(16px, 1.15vw, 22px)'
-    : final && roomy
-      ? 'clamp(20px, 2vw, 38px)'
-      : 'clamp(17px, 1.4vw, 27px)';
+  const size = crowd ? tv(16, 1.15, 22) : final && roomy ? tv(20, 2, 38) : tv(17, 1.4, 27);
   return (
     <Box>
       <Typography
         variant="h2"
         component="h2"
-        sx={{ fontSize: tvType.body, lineHeight: 1.2, mb: 'clamp(8px, .7vw, 14px)' }}
+        sx={{ fontSize: tvType.body, lineHeight: 1.2, mb: tv(8, 0.7, 14) }}
       >
         {title}
       </Typography>

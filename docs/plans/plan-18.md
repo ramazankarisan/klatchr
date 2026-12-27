@@ -56,3 +56,11 @@ flows, messages, roles or what any view receives.
   buttons, samples that looked like buttons, overflow with 12 or more), then 31/40 with nothing blocking.
 - Docs checked: `design.md`, `docs/plans/design-changelog.md`, `docs/plans/README.md`,
   `docs/backlog.md`, `README.md` and its screenshots.
+- After the release, on the owner's laptop (1288x711): a wide room code (SWSM) ran under the game cards,
+  and a question added after a pack landed behind the bottom bar, so Add looked broken. The checks before
+  had used whatever code came up and mostly full 16:9 screens. Every screen, button and dialog was then
+  walked with WWWW codes, 20-character names and ten window sizes; `e2e/layout.spec.ts` keeps the code
+  and Add covered. Also fixed: the corner code over the cards on Change game, players cut off in short
+  windows, long names and words spilling on the phone, an empty name search with no message.
+- Docs checked: `design.md`. A phone that reloads still returns to the start page and rejoins by code
+  and name, as before.

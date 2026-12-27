@@ -1,6 +1,6 @@
 import { Box, Button, Typography } from '@mui/material';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import { Board, tvType } from '../components/board.js';
+import { Board, tv, tvType } from '../components/board.js';
 import { ConfirmDialog, confirmDialogFor } from '../components/confirmDialog.js';
 import { Icon, type IconName } from '../components/icons.js';
 import { RoundStandings } from '../components/standings.js';
@@ -62,7 +62,7 @@ function controlIcon(phase: ViewFrame['phase'], advancing: boolean): IconName {
 // Board-scale buttons (UX-1): the primary is filled, the rest outlined.
 const bigButton = {
   fontSize: tvType.button,
-  minHeight: 'clamp(52px, 3.9vw, 72px)',
+  minHeight: tv(48, 3.9, 72),
   px: 'clamp(20px, 1.8vw, 36px)',
 } as const;
 
@@ -216,7 +216,8 @@ export function HostScreen({
       foot={controls}
     >
       {showPicker ? (
-        <Box>
+        // Between games the room code stands at the top right: the full-width cards start under it.
+        <Box sx={frame.phase === 'LOBBY' ? {} : { pt: { md: tv(34, 2.7, 56) } }}>
           <GamePicker
             games={gameCatalog()}
             selectedId={frame.selectedGameId}
@@ -234,7 +235,7 @@ export function HostScreen({
             ) : null}
           </GamePicker>
           {frame.phase === 'LOBBY' ? null : (
-            <Box sx={{ mt: 4 }}>
+            <Box sx={{ mt: tv(14, 2, 40) }}>
               <Roster frame={frame} />
             </Box>
           )}
@@ -246,7 +247,7 @@ export function HostScreen({
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: 'clamp(16px, 1.7vw, 34px)',
+            gap: tv(12, 1.7, 34),
           }}
         >
           <views.Host view={frame.gameView} players={frame.players} />

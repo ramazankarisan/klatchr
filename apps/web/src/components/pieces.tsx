@@ -41,6 +41,11 @@ export const nameLines = {
   unicodeBidi: 'plaintext',
 } as const;
 
+/** In a narrow column, a name with a long word is set smaller, so "Bartholomew" stays in one piece. */
+export function nameSize(name: string): string {
+  return /\S{10}/.test(name) ? '.8em' : '1em';
+}
+
 /** What people type: a long word breaks, and right-to-left text keeps its punctuation in place. */
 export const anyWords = {
   minWidth: 0,
@@ -123,7 +128,10 @@ export function PlayerTag({
       }}
     >
       <PlayerTile id={id} players={players} sx={{ fontSize: '.8em' }} />
-      <Box component="span" sx={oneLine ? nameLine : nameLines}>
+      <Box
+        component="span"
+        sx={oneLine ? nameLine : suffix === '' ? nameLines : { ...nameLines, WebkitLineClamp: 3 }}
+      >
         {nameOf(id, players)}
         {suffix}
       </Box>
@@ -137,14 +145,20 @@ const codeSize = {
   small: { fontSize: tokens.type.heading },
   corner: { fontSize: 'clamp(26px, 2.3vw, 44px)' },
   form: { fontSize: 48 },
-  hero: { fontSize: { xs: 'min(27vw, 130px)', sm: 'clamp(130px, 16.6vw, 300px)' } },
 } as const;
+
+/** The hero fills its column: a W is nearly four times as wide as an I, so the size follows the
+ * letters. Upper bounds in em for Gabarito 700, with the letter spacing. */
+function heroSize(code: string): string {
+  const em = [...code].reduce((sum, ch) => sum + (ch === 'W' ? 1.04 : ch === 'M' ? 0.92 : 0.8), 0);
+  return `min(${(100 / em).toFixed(1)}cqi, 300px)`;
+}
 
 /** The room code. */
 export function RoomCode({
   code,
   size = 'corner',
-}: { code: string; size?: keyof typeof codeSize }): ReactNode {
+}: { code: string; size?: keyof typeof codeSize | 'hero' }): ReactNode {
   return (
     <Box
       component="span"
@@ -155,8 +169,7 @@ export function RoomCode({
         fontWeight: 700,
         lineHeight: size === 'hero' ? 0.95 : 1,
         letterSpacing: size === 'hero' ? '.04em' : '.08em',
-        ...(size === 'hero' ? { ml: '-.04em' } : {}),
-        ...codeSize[size],
+        ...(size === 'hero' ? { fontSize: heroSize(code) } : codeSize[size]),
       }}
     >
       {code}

@@ -5,8 +5,9 @@ import { PlayerTag, anyWords, fillIn, inColor, panel } from '../../components/pi
 import { nameOf } from '../../players.js';
 import { playerMark, tokens } from '../../tokens.js';
 import type { PublicPlayer } from '../../transport/types.js';
+import { NamePicker } from '../namePicker.js';
 import { PhoneProgress } from '../phoneProgress.js';
-import { NamePicker, PhonePrompt, PlayerResults, gamePlayerView } from '../viewKit.js';
+import { PhonePrompt, PlayerResults, gamePlayerView } from '../viewKit.js';
 import { type GuessPlayerView, type RevealView, asPlayerView } from './frames.js';
 
 function CollectPhone({
@@ -196,7 +197,7 @@ function GuessPhone({
               <NamePicker
                 candidates={candidates}
                 players={players}
-                columns={3}
+                columns={candidates.some((id) => nameOf(id, players).length > 8) ? 2 : 3}
                 onPick={(a) => {
                   onGuess(card.id, a);
                   setOpenCard(null);
@@ -208,6 +209,7 @@ function GuessPhone({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
                   gap: 1.5,
                   fontSize: tokens.type.heading,
                 }}
@@ -273,7 +275,9 @@ function YourGuess({
       }}
     >
       <Icon name={right ? 'check' : 'cross'} />
-      <span>You guessed {nameOf(guess, players)}</span>
+      <Box component="span" sx={anyWords}>
+        You guessed {nameOf(guess, players)}
+      </Box>
     </Typography>
   );
 }
@@ -287,7 +291,10 @@ function RevealPhone({
   return (
     <PlayerResults value={points} unit="correct this round">
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Typography variant="h3" sx={{ fontSize: tokens.type.heading, lineHeight: 1.1 }}>
+        <Typography
+          variant="h3"
+          sx={{ fontSize: tokens.type.heading, lineHeight: 1.1, ...anyWords }}
+        >
           {v.prompt}
         </Typography>
         {v.cards.map((card) => (

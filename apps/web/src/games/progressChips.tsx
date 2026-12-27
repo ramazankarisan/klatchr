@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { tvType } from '../components/board.js';
+import { tv, tvType } from '../components/board.js';
 import { Icon } from '../components/icons.js';
 import { PlayerTile, fillIn, nameLine, nameLines, panel } from '../components/pieces.js';
 import { srOnly } from '../components/surface.js';
@@ -185,10 +185,10 @@ export function ActedProgress({
           p: 0,
           listStyle: 'none',
           fontSize: compact
-            ? 'clamp(18px, 1.45vw, 28px)'
+            ? tv(18, 1.45, 28)
             : columns > 5
               ? 'clamp(18px, min(1.75vw, 2.6vh), 33px)'
-              : 'clamp(24px, 2.4vw, 46px)',
+              : 'clamp(20px, min(2.4vw, 3.5vh), 46px)',
         }}
       >
         {ids.map((id) => (

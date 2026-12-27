@@ -1,8 +1,8 @@
 import { Box, Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { tvType } from '../components/board.js';
+import { tv, tvType } from '../components/board.js';
 import { Icon, type IconName } from '../components/icons.js';
-import { PlayerTag, PlayerTile, nameLines, panel } from '../components/pieces.js';
+import { PlayerTag, PlayerTile, nameLine, panel } from '../components/pieces.js';
 import { BoardHowTo } from '../games/howTo.js';
 import { type GameOption, gameCatalog } from '../games/registry.js';
 import { tokens } from '../tokens.js';
@@ -35,7 +35,7 @@ function GameCard({
           flexDirection: 'column',
           alignItems: 'stretch',
           gap: 0.75,
-          p: 'clamp(14px, 1.4vw, 26px)',
+          p: `${tv(10, 1.3, 26)} clamp(14px, 1.4vw, 26px)`,
           textAlign: 'left',
           fontWeight: 450,
           fontSize: tvType.body,
@@ -70,7 +70,7 @@ function GameCard({
         {picked ? null : <span>{game.description}</span>}
       </Button>
       {picked ? (
-        <Box sx={{ px: 'clamp(14px, 1.4vw, 26px)', pb: 'clamp(14px, 1.4vw, 26px)' }}>
+        <Box sx={{ px: 'clamp(14px, 1.4vw, 26px)', pb: tv(10, 1.3, 26) }}>
           {game.howTo.length > 0 ? <BoardHowTo game={game} /> : null}
           {children}
         </Box>
@@ -94,10 +94,10 @@ export function GamePicker({
 }): ReactNode {
   return (
     <Box>
-      <Typography variant="h2" sx={{ fontSize: tvType.title, lineHeight: 1.1, mb: 1.5 }}>
+      <Typography variant="h2" sx={{ fontSize: tvType.title, lineHeight: 1.1, mb: tv(6, 0.9, 16) }}>
         Pick a game
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.1vw, 20px)' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: tv(8, 1, 20) }}>
         {games.map((game) => (
           <GameCard
             key={game.id}
@@ -136,7 +136,7 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
   const large = n <= LARGE_MAX;
   return (
     <Box>
-      <Typography variant="h2" sx={{ fontSize: tvType.body, mb: 1.5 }}>
+      <Typography variant="h2" sx={{ fontSize: tvType.body, lineHeight: 1.2, mb: tv(6, 0.9, 16) }}>
         {count}
       </Typography>
       <Box
@@ -156,7 +156,7 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
           return large ? (
             <Box key={p.id} sx={{ ...panel, ...place, ...dim }}>
               <PlayerTile id={p.id} players={frame.players} sx={{ fontSize: '1.6em' }} />
-              <Box component="span" sx={{ ...nameLines, fontWeight: 600 }}>
+              <Box component="span" sx={{ ...nameLine, maxWidth: '100%', fontWeight: 600 }}>
                 {name}
               </Box>
             </Box>
@@ -168,7 +168,7 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
                 display: 'flex',
                 alignItems: 'center',
                 p: '.35em .5em',
-                fontSize: 'clamp(17px, 1.35vw, 25px)',
+                fontSize: n > 12 ? tv(15, 1.15, 23) : tv(17, 1.35, 25),
                 ...dim,
               }}
             >
@@ -204,10 +204,10 @@ const place = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '.45em',
-  minHeight: 'clamp(96px, min(13vw, 24vh - 75px), 187px)',
+  minHeight: 'clamp(68px, min(13vw, 24vh - 75px), 187px)',
   p: '.6em',
   // Fills the height the window has spare: on a short laptop screen the whole row stays above the bar.
-  fontSize: 'clamp(18px, min(2.2vw, 3.9vh - 11px), 32px)',
+  fontSize: 'clamp(17px, min(2.2vw, 3.9vh - 11px), 32px)',
   lineHeight: 1.1,
   textAlign: 'center',
 } as const;
