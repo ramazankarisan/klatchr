@@ -23,7 +23,7 @@ function answerSize(text: string, dense: boolean): string {
   if (text.length > LONG_ANSWER) {
     return dense ? 'clamp(17px, 1.25vw, 24px)' : 'clamp(20px, 1.7vw, 32px)';
   }
-  return dense ? 'clamp(20px, 1.6vw, 31px)' : 'clamp(24px, 2.35vw, 45px)';
+  return dense ? 'clamp(19px, 1.45vw, 28px)' : 'clamp(24px, 2.35vw, 45px)';
 }
 
 /** One answer, over the strip that belongs to its author: empty while the room guesses, the
@@ -52,13 +52,13 @@ function AnswerPanel({
           flex: 1,
           display: 'flex',
           alignItems: 'center',
-          p: `clamp(10px, ${dense ? 0.7 : 1.4}vw, 28px) clamp(14px, 1.7vw, 32px)`,
+          p: `clamp(${dense ? 6 : 10}px, ${dense ? 0.5 : 1.4}vw, 28px) clamp(14px, 1.7vw, 32px)`,
           fontWeight: 600,
           fontSize: answerSize(text, dense),
           lineHeight: 1.18,
         }}
       >
-        <Box component="span" sx={{ ...anyWords, textWrap: 'pretty' }}>
+        <Box component="span" sx={{ ...anyWords, flex: 1, textWrap: 'pretty' }}>
           {text}
         </Box>
       </Box>
@@ -109,6 +109,8 @@ function AnswerGrid({
 
 // Past this many answers the board sets them smaller, so three rows fit a TV.
 const ROOMY_MAX = 6;
+// Past this many the empty strips lose their words too: the line under the question says them.
+const STRIP_WORDS_MAX = 8;
 
 function RevealBoard({
   v,
@@ -139,7 +141,7 @@ function RevealBoard({
                 lineHeight: 1.1,
               }}
             >
-              <Box component="span" sx={nameLines}>
+              <Box component="span" sx={{ ...nameLines, flex: 1 }}>
                 {nameOf(card.authorId, players)}
               </Box>
             </Box>
@@ -155,6 +157,7 @@ function GuessBoard({
   players,
 }: { v: GuessHostView; players: readonly PublicPlayer[] }): ReactNode {
   const dense = v.cards.length > ROOMY_MAX;
+  const tight = v.cards.length > STRIP_WORDS_MAX;
   return (
     <BoardStack>
       <Prompt text={v.prompt} note="Guess who wrote each answer, on your phone" compact />
@@ -166,13 +169,13 @@ function GuessBoard({
               aria-hidden
               sx={{
                 ...strip,
-                minHeight: dense ? '1.75em' : '2.6em',
+                minHeight: tight ? '.7em' : dense ? '1.75em' : '2.6em',
                 borderTop: `2px dashed ${tokens.color.line}`,
                 fontSize: tvType.body,
                 color: tokens.color.textSoft,
               }}
             >
-              Who wrote this?
+              {tight ? null : 'Who wrote this?'}
             </Box>
           </AnswerPanel>
         ))}

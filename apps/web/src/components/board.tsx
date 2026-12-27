@@ -67,7 +67,7 @@ function CornerCode({ code, joinHost }: { code: string; joinHost: string }): Rea
       }}
     >
       {joinHost === '' ? null : (
-        <Typography sx={{ fontSize: 'clamp(17px, 1.25vw, 24px)', color: tokens.color.textSoft }}>
+        <Typography sx={{ fontSize: 'clamp(17px, 1.25vw, 24px)' }}>
           join at {joinHost}/{code}
         </Typography>
       )}
@@ -110,11 +110,7 @@ export function Board({
   return (
     <Box
       sx={{
-        minHeight: 'calc(100dvh / var(--board-zoom, 1))',
-        zoom: 'var(--board-zoom, 1)',
-        // The sizes stop growing at 1080p, so a wider desktop scales the whole board.
-        '@media (min-width: 2500px)': { '--board-zoom': '1.33' },
-        '@media (min-width: 3400px)': { '--board-zoom': '2' },
+        minHeight: '100dvh',
         display: 'flex',
         flexDirection: 'column',
       }}

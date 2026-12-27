@@ -100,8 +100,6 @@ export function SessionStandings({
   );
 }
 
-const soft = { color: tokens.color.textSoft } as const;
-
 interface StandingRow {
   playerId: string;
   round: number;
@@ -208,7 +206,7 @@ export function RoundStandings({
                 ...panel,
                 display: 'flex',
                 alignItems: 'center',
-                gap: '.45em',
+                gap: '.5em',
                 px: '.55em',
                 py: roomy ? '.55em' : '.22em',
                 fontVariantNumeric: 'tabular-nums',
@@ -228,7 +226,17 @@ export function RoundStandings({
               </Box>
               <Box
                 component="td"
-                sx={r.round > 0 ? { fontSize: '.85em', ...(lead ? {} : soft) } : srOnly}
+                sx={
+                  r.round > 0
+                    ? {
+                        color: lead
+                          ? final
+                            ? 'inherit'
+                            : tokens.color.inkSoft
+                          : tokens.color.textSoft,
+                      }
+                    : srOnly
+                }
               >
                 {r.round > 0 ? `+${r.round}` : '0'}
               </Box>

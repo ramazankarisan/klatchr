@@ -52,7 +52,7 @@ export const theme = createTheme({
           '& .MuiButton-startIcon': { marginLeft: 0 },
           '&.Mui-disabled': { color: color.textSoft },
           '&.MuiButton-contained.Mui-disabled': {
-            backgroundColor: 'transparent',
+            backgroundColor: color.panel,
             boxShadow: `inset 0 0 0 2px ${color.lineSoft}`,
           },
         },

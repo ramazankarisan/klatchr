@@ -95,7 +95,7 @@ changes a pattern, update it here and log the cycle there.
 
 - **Layout.** The phone fills the viewport: a fluid column, `max-width ~480px`, centered,
   `min-height: 100dvh`, with the primary action in thumb reach. The board fills
-  the screen, its content up to 1800px wide (from 2500px on the whole board is scaled up instead), with `clamp()` type sized for a TV across a room: prompt
+  the screen, its content up to 1800px wide, with `clamp()` type sized for a TV across a room: prompt
   `clamp(34px, 4.1vw, 78px)`, smaller once answers or results are the thing to read, body from 18px.
   The board's controls sit in a bar that stays on the bottom edge however long the page is, with
   the primary button always at its right end and Close room at its left, followed by the game, the
@@ -137,8 +137,8 @@ changes a pattern, update it here and log the cycle there.
   since the host view is the strictest.
 - **Answers.** A panel per answer in 2 to 4 columns, with a dashed strip "Who wrote this?". Past 6
   answers, and past 80 characters, the type steps down so that 12 fit a TV.
-- **Results.** Guess Who keeps the question up and fills each strip with its author's colour, name.
-  Most Likely To puts the winner (or every tied winner; four or more in pairs, under one line) on a block of their colour
+- **Results.** Guess Who keeps the question up and fills each strip with its author's colour and
+  name. Most Likely To puts the winner (or every tied winner; four to eight in pairs, under one line; past that the line alone) on a block of their colour
   beside a ranked bar per player; a full bar would be every vote. No votes, no bar.
 - **Standings.** One ranked table (`RoundStandings`) along the foot of the result, an entry per
   player: `#`, Player, `+N` for this round (a 0 is only read out), Total.

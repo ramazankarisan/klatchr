@@ -21,6 +21,7 @@ function Brand({ code, you }: { code: string; you?: ReactNode }): ReactNode {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: 2,
         fontSize: tokens.type.lead,
       }}
     >
