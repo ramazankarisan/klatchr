@@ -154,7 +154,13 @@ export function RoundStandings({
   }
   const roomy = rows.length <= ROOMY_MAX;
   const crowd = rows.length > CROWD_MIN;
-  const size = crowd ? tv(16, 1.15, 22) : final && roomy ? tv(20, 2, 38) : tv(17, 1.4, 27);
+  // Five or six stand in two rows of three: side by side, their names would be cut.
+  const perRow = rows.length <= 4 ? Math.max(rows.length, 3) : roomy ? 3 : crowd ? 7 : 6;
+  const size = crowd
+    ? tv(16, 1.15, 22)
+    : final && rows.length <= 4
+      ? tv(20, 2, 38)
+      : tv(17, 1.4, 27);
   return (
     <Box>
       <Typography
@@ -188,9 +194,9 @@ export function RoundStandings({
             gridTemplateColumns: {
               xs: 'minmax(0, 1fr)',
               sm: 'repeat(2, minmax(0, 1fr))',
-              md: `repeat(${roomy ? Math.max(rows.length, 3) : crowd ? 7 : 6}, minmax(0, 1fr))`,
+              md: `repeat(${perRow}, minmax(0, 1fr))`,
             },
-            gap: roomy ? 'clamp(10px, 1vw, 18px)' : 'clamp(6px, .55vw, 10px)',
+            gap: rows.length <= 4 ? 'clamp(10px, 1vw, 18px)' : 'clamp(6px, .55vw, 10px)',
           }}
         >
           {rows.map(({ row: r, rank, lead }) => (
@@ -204,7 +210,7 @@ export function RoundStandings({
                 alignItems: 'center',
                 gap: '.5em',
                 px: '.55em',
-                py: roomy ? '.55em' : '.22em',
+                py: rows.length <= 4 ? '.55em' : '.22em',
                 fontVariantNumeric: 'tabular-nums',
                 '& td': { p: 0 },
                 ...(lead ? leader : {}),

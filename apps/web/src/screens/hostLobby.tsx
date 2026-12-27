@@ -2,7 +2,7 @@ import { Box, Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tv, tvType } from '../components/board.js';
 import { Icon, type IconName } from '../components/icons.js';
-import { PlayerTag, PlayerTile, nameLine, panel } from '../components/pieces.js';
+import { PlayerTag, PlayerTile, nameLines, panel } from '../components/pieces.js';
 import { BoardHowTo } from '../games/howTo.js';
 import { type GameOption, gameCatalog } from '../games/registry.js';
 import { tokens } from '../tokens.js';
@@ -156,7 +156,15 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
           return large ? (
             <Box key={p.id} sx={{ ...panel, ...place, ...dim }}>
               <PlayerTile id={p.id} players={frame.players} sx={{ fontSize: '1.6em' }} />
-              <Box component="span" sx={{ ...nameLine, maxWidth: '100%', fontWeight: 600 }}>
+              <Box
+                component="span"
+                sx={{
+                  ...nameLines,
+                  fontWeight: 600,
+                  // One line on a short laptop window, so the row stays above the bar.
+                  '@media (max-height: 899px)': { WebkitLineClamp: 1 },
+                }}
+              >
                 {name}
               </Box>
             </Box>

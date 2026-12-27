@@ -51,6 +51,22 @@ describe('session UI — round, standings, and the host exits (10)', () => {
     expect(t.sent).toContainEqual({ type: 'endGame' });
   });
 
+  it('a round the host ended says so on the board, not that people are still thinking', () => {
+    const gameView = {
+      phase: 'collect',
+      prompt: 'What is a small win?',
+      submittedCount: 0,
+      submittedIds: [],
+      totalPlayers: 2,
+    };
+    const sessionScores = [{ playerId: 'a', points: 7 }];
+    const t = new FrameTransport(frame({ phase: 'SCORES', gameView, sessionScores }));
+    render(withTheme(<HostScreen transport={t} onExit={() => {}} />));
+    expect(screen.getByRole('heading', { name: 'Round over' })).toBeTruthy();
+    expect(screen.queryByText(/thinking/i)).toBeNull();
+    expect(screen.getByRole('table', { name: /standings/i })).toBeTruthy();
+  });
+
   it('at the game-over screen shows cumulative standings + a way to change game', async () => {
     const user = userEvent.setup();
     const t = new FrameTransport(
