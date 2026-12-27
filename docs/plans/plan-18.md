@@ -52,5 +52,7 @@ flows, messages, roles or what any view receives.
   ("#2 of 6 · 0 pts" is "Place 2 of 6 · 0 points", "Overall" is "Standings", the seat and Done hints),
   `onboard` (the empty lobby and the empty question list say what to do), `adapt` (tablets, 320px
   phones, zoom and short windows), `harden` (emoji, right-to-left, long words), `polish`, `document`.
+- Critique repeated: 28/40, fixed (crowded standings, the hole in the lobby, faint results and disabled
+  buttons, samples that looked like buttons, overflow with 12 or more), then 31/40 with nothing blocking.
 - Docs checked: `design.md`, `docs/plans/design-changelog.md`, `docs/plans/README.md`,
   `docs/backlog.md`, `README.md` and its screenshots.

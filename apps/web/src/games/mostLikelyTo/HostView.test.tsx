@@ -77,4 +77,12 @@ describe('results board', () => {
     expect(screen.getByText('Most likely: a tie of 4')).toBeTruthy();
     expect(screen.getAllByText('1 of 4 votes')).toHaveLength(4);
   });
+
+  it('past eight tied winners, says the tie in one line over the bars', () => {
+    const tied = Array.from({ length: 9 }, (_, i) => ({ playerId: `p${i}`, points: 1 }));
+    renderHost({ phase: 'results', prompt: 'Most likely to nap?', tally: tied });
+    expect(screen.getByText('Most likely: a tie of 9')).toBeTruthy();
+    expect(screen.queryByText('1 of 9 votes')).toBeNull();
+    expect(screen.getAllByText('1 vote')).toHaveLength(9);
+  });
 });

@@ -136,7 +136,7 @@ changes a pattern, update it here and log the cycle there.
   anywhere else on the board before the reveal. Most Likely To has no target and no running tally,
   since the host view is the strictest.
 - **Answers.** A panel per answer in 2 to 4 columns, with a dashed strip "Who wrote this?". Past 6
-  answers, and past 80 characters, the type steps down so that 12 fit a TV.
+  answers, and past 80 characters, the type steps down, and past 8 the empty strips go, so that 12 fit a TV.
 - **Results.** Guess Who keeps the question up and fills each strip with its author's colour and
   name. Most Likely To puts the winner (or every tied winner; four to eight in pairs, under one line; past that the line alone) on a block of their colour
   beside a ranked bar per player; a full bar would be every vote. No votes, no bar.

@@ -109,8 +109,8 @@ function AnswerGrid({
 
 // Past this many answers the board sets them smaller, so three rows fit a TV.
 const ROOMY_MAX = 6;
-// Past this many the empty strips lose their words too: the line under the question says them.
-const STRIP_WORDS_MAX = 8;
+// Past this many the empty strips go: the line under the question says what they say.
+const STRIP_MAX = 8;
 
 function RevealBoard({
   v,
@@ -157,26 +157,28 @@ function GuessBoard({
   players,
 }: { v: GuessHostView; players: readonly PublicPlayer[] }): ReactNode {
   const dense = v.cards.length > ROOMY_MAX;
-  const tight = v.cards.length > STRIP_WORDS_MAX;
+  const tight = v.cards.length > STRIP_MAX;
   return (
     <BoardStack>
       <Prompt text={v.prompt} note="Guess who wrote each answer, on your phone" compact />
       <AnswerGrid count={v.cards.length} dense={dense}>
         {v.cards.map((card) => (
           <AnswerPanel key={card.id} text={card.text} dense={dense}>
-            <Box
-              component="span"
-              aria-hidden
-              sx={{
-                ...strip,
-                minHeight: tight ? '.7em' : dense ? '1.75em' : '2.6em',
-                borderTop: `2px dashed ${tokens.color.line}`,
-                fontSize: tvType.body,
-                color: tokens.color.textSoft,
-              }}
-            >
-              {tight ? null : 'Who wrote this?'}
-            </Box>
+            {tight ? null : (
+              <Box
+                component="span"
+                aria-hidden
+                sx={{
+                  ...strip,
+                  minHeight: dense ? '1.75em' : '2.6em',
+                  borderTop: `2px dashed ${tokens.color.line}`,
+                  fontSize: tvType.body,
+                  color: tokens.color.textSoft,
+                }}
+              >
+                Who wrote this?
+              </Box>
+            )}
           </AnswerPanel>
         ))}
       </AnswerGrid>
