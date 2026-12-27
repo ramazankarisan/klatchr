@@ -418,7 +418,7 @@ test('host ends a round mid-play → the player sees game-over and the host can 
 
   // The player no longer sits on the vote form — the round is over, with the overall standings.
   await expect(phone('Adalyn').getByText(/round over/i)).toBeVisible();
-  await expect(phone('Adalyn').getByText(/overall/i)).toBeVisible();
+  await expect(phone('Adalyn').getByRole('heading', { name: 'Standings' })).toBeVisible();
 
   // The host control recovered to a working "New round" (not a rejected stale step).
   await expect(host.page.getByRole('button', { name: /new round/i })).toBeVisible();

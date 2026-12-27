@@ -222,7 +222,7 @@ export function RoundStandings({
             >
               <td>{rank}</td>
               <Box component="td" sx={{ flex: 1, minWidth: 0 }}>
-                <PlayerTag id={r.playerId} players={players} oneLine={!roomy} />
+                <PlayerTag id={r.playerId} players={players} oneLine={rows.length > 4} />
               </Box>
               <Box
                 component="td"

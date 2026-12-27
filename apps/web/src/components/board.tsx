@@ -5,8 +5,8 @@ import { Icon } from './icons.js';
 import { RoomCode } from './pieces.js';
 import { LiveRegion, ReconnectingStrip, ScreenTitle, dimWhileReconnecting } from './surface.js';
 
-/** Board-scale type: clamped to the viewport so it reads from the couch on a 1080p/4K TV
- * and still fits a laptop (UX-1). Shared by the host screen's own pieces. */
+/** Board-scale type: clamped to the viewport so it reads from the couch on a TV (1080p,
+ * or 4K at its usual 200% scaling) and still fits a laptop (UX-1). Shared by the host screen's own pieces. */
 export const tvType = {
   body: 'clamp(18px, 1.55vw, 29px)',
   lead: 'clamp(20px, 1.9vw, 36px)',
