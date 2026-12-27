@@ -3,31 +3,31 @@ import { tokens } from './tokens.js';
 
 const { color, font, radius } = tokens;
 
-/**
- * design.md tokens mapped onto an MUI theme. Two grounds share one set of components: the berry
- * table and the white cards on it. So text, labels and quiet buttons inherit `currentColor` from
- * the ground they sit on, and only the action blue and the red are fixed.
- */
+/** design.md tokens mapped onto an MUI theme: one dark ground, off-white actions. Bright colour is
+ * left to the players, so no component here uses any. */
 export const theme = createTheme({
   palette: {
-    background: { default: color.table, paper: color.card },
-    text: { primary: color.onTable, secondary: color.onTableSoft },
-    primary: { main: color.action, dark: color.actionDeep, contrastText: color.ink },
-    error: { main: color.bad, contrastText: '#ffffff' },
-    divider: color.tableLine,
+    mode: 'dark',
+    background: { default: color.ground, paper: color.panel },
+    text: { primary: color.text, secondary: color.textSoft },
+    primary: { main: color.text, dark: '#FFFFFF', contrastText: color.ground },
+    error: { main: color.danger, contrastText: '#FFFFFF' },
+    divider: color.line,
   },
   typography: {
-    fontFamily: font.body,
-    h1: { fontFamily: font.display, fontWeight: 700 },
-    h2: { fontFamily: font.display, fontWeight: 700, letterSpacing: '-0.005em' },
-    h3: { fontFamily: font.display, fontWeight: 700 },
-    button: { fontWeight: 700, textTransform: 'none' },
+    fontFamily: font,
+    fontWeightRegular: 450,
+    body1: { fontSize: 18 },
+    h1: { fontWeight: 700, letterSpacing: '-0.01em' },
+    h2: { fontWeight: 650 },
+    h3: { fontWeight: 650 },
+    button: { fontWeight: 650, textTransform: 'none' },
   },
   shape: { borderRadius: radius.control },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        '::selection': { backgroundColor: color.action, color: color.ink },
+        '::selection': { backgroundColor: color.text, color: color.ink },
         // Keeps a focused control clear of the board's bottom bar.
         html: { scrollPaddingBottom: 110 },
         'h1, h2, h3': { textWrap: 'balance' },
@@ -40,7 +40,7 @@ export const theme = createTheme({
       defaultProps: { disableRipple: true },
       styleOverrides: {
         root: {
-          '&.Mui-focusVisible': { outline: '3px solid currentColor', outlineOffset: 3 },
+          '&.Mui-focusVisible': { outline: `3px solid ${color.text}`, outlineOffset: 3 },
         },
       },
     },
@@ -49,19 +49,24 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           minHeight: 44,
-          '&.Mui-disabled': { opacity: 0.65, color: 'inherit' },
+          '& .MuiButton-startIcon': { marginLeft: 0 },
+          '&.Mui-disabled': { color: color.textSoft },
           '&.MuiButton-contained.Mui-disabled': {
-            // Not a faded blue, which reads as a broken colour: a quiet well on either ground.
-            backgroundColor: 'color-mix(in srgb, currentColor 14%, transparent)',
+            backgroundColor: 'transparent',
+            boxShadow: `inset 0 0 0 2px ${color.lineSoft}`,
           },
-          // Its own ink is invisible on the table, so ring it in the action blue.
-          '&.MuiButton-contained.Mui-focusVisible': { outlineColor: color.action },
         },
-        sizeLarge: { minHeight: 54, fontSize: 18 },
-        outlined: { borderWidth: 1.5, borderColor: 'currentColor' },
+        sizeLarge: { minHeight: 56, fontSize: 20 },
+        // A secondary button has a fill and a border, so it reads as a button in a bright room.
+        outlined: {
+          borderWidth: 2,
+          borderColor: color.line,
+          backgroundColor: color.control,
+          '&:hover': { backgroundColor: color.panel, borderColor: color.text },
+        },
       },
     },
-    // The label sits above its field, never on the border, so it reads on either ground.
+    // The label sits above its field, never on the border.
     MuiInputLabel: {
       defaultProps: { shrink: true },
       styleOverrides: {
@@ -69,7 +74,7 @@ export const theme = createTheme({
           position: 'static',
           transform: 'none',
           marginBottom: 6,
-          fontSize: 16,
+          fontSize: 18,
           fontWeight: 600,
           color: 'inherit',
           '&.Mui-focused, &.Mui-disabled': { color: 'inherit' },
@@ -79,26 +84,31 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          backgroundColor: color.card,
+          backgroundColor: color.field,
           color: color.ink,
-          fontSize: 18,
-          '&.Mui-focused': { outline: `3px solid ${color.action}`, outlineOffset: 2 },
+          fontSize: 20,
+          '&.Mui-focused': { outline: `3px solid ${color.text}`, outlineOffset: 2 },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: color.ink },
         },
         input: { '&::placeholder': { color: color.inkSoft, opacity: 1 } },
-        notchedOutline: { top: 0, borderColor: color.inkSoft, '& legend': { display: 'none' } },
+        notchedOutline: { top: 0, borderColor: color.line, '& legend': { display: 'none' } },
       },
     },
     MuiFormHelperText: {
-      styleOverrides: { root: { margin: '6px 0 0', fontSize: 16, color: 'inherit' } },
+      styleOverrides: { root: { margin: '6px 0 0', fontSize: 17, color: color.textSoft } },
     },
     MuiDialog: {
-      styleOverrides: { paper: { color: color.ink, borderRadius: radius.card, padding: 8 } },
+      styleOverrides: {
+        paper: {
+          backgroundImage: 'none',
+          border: `2px solid ${color.line}`,
+          borderRadius: radius.card,
+          padding: 8,
+        },
+      },
     },
-    MuiDialogTitle: {
-      styleOverrides: { root: { fontFamily: font.display, fontWeight: 700, fontSize: 28 } },
-    },
-    MuiDialogContentText: { styleOverrides: { root: { color: color.ink, fontSize: 17 } } },
+    MuiDialogTitle: { styleOverrides: { root: { fontWeight: 650, fontSize: 28 } } },
+    MuiDialogContentText: { styleOverrides: { root: { color: color.text, fontSize: 19 } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '8px 16px 16px', gap: 8 } } },
   },
 });

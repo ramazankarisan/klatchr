@@ -1,114 +1,128 @@
 import { Box, Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tvType } from '../components/board.js';
-import { CardBack, PlayerTag, face } from '../components/cards.js';
-import { Icon } from '../components/icons.js';
+import { Icon, type IconName } from '../components/icons.js';
+import { PlayerTag, PlayerTile, nameLines, panel } from '../components/pieces.js';
+import { BoardHowTo } from '../games/howTo.js';
 import { type GameOption, gameCatalog } from '../games/registry.js';
-import { playerBack, tokens } from '../tokens.js';
+import { tokens } from '../tokens.js';
 import type { ViewFrame } from '../transport/types.js';
 
-/** The host's game choices (6.2): name, blurb, player range. The pick is the one that is a
- * card; the other stays an outline on the table. */
+const gameIcon: Record<string, IconName> = { 'guess-who': 'speech', 'most-likely-to': 'people' };
+
+/** One game: a button that picks it, and once picked how it plays and its own setup (`children`). */
+function GameCard({
+  game,
+  picked,
+  onSelect,
+  children,
+}: { game: GameOption; picked: boolean; onSelect: () => void; children: ReactNode }): ReactNode {
+  return (
+    <Box
+      sx={{
+        ...panel,
+        ...(picked ? { boxShadow: `0 0 0 3px ${tokens.color.text}` } : {}),
+        // Editing the questions takes the room of the how-to-play steps.
+        '&:has([aria-expanded="true"]) section': { display: 'none' },
+      }}
+    >
+      <Button
+        fullWidth
+        color="inherit"
+        aria-pressed={picked}
+        onClick={onSelect}
+        sx={{
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: 0.75,
+          p: 'clamp(14px, 1.4vw, 26px)',
+          textAlign: 'left',
+          fontWeight: 450,
+          fontSize: tvType.body,
+          lineHeight: 1.35,
+          '&:hover': { backgroundColor: picked ? 'transparent' : tokens.color.control },
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '.45em', fontSize: tvType.title }}>
+          <Icon name={gameIcon[game.id] ?? 'play'} />
+          <Typography variant="h3" sx={{ fontSize: 'inherit', lineHeight: 1.1 }}>
+            {game.name}
+          </Typography>
+          <Box component="span" sx={{ fontSize: tvType.body, color: tokens.color.textSoft }}>
+            {game.minPlayers} to {game.maxPlayers} players
+          </Box>
+          {picked ? (
+            <Box
+              component="span"
+              sx={{
+                ml: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '.3em',
+                fontSize: tvType.body,
+                fontWeight: 650,
+              }}
+            >
+              <Icon name="check" /> selected
+            </Box>
+          ) : null}
+        </Box>
+        {picked ? null : <span>{game.description}</span>}
+      </Button>
+      {picked ? (
+        <Box sx={{ px: 'clamp(14px, 1.4vw, 26px)', pb: 'clamp(14px, 1.4vw, 26px)' }}>
+          {game.howTo.length > 0 ? <BoardHowTo game={game} /> : null}
+          {children}
+        </Box>
+      ) : null}
+    </Box>
+  );
+}
+
+/** The host's game choices (6.2): name, blurb, player range. The pick opens up. */
 export function GamePicker({
   games,
   selectedId,
   onSelect,
+  children,
 }: {
   games: readonly GameOption[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /** The picked game's setup. */
+  children?: ReactNode;
 }): ReactNode {
   return (
     <Box>
-      <Typography
-        variant="h2"
-        sx={{ fontSize: tvType.title, lineHeight: 1, mb: 'clamp(14px, 1.3vw, 24px)' }}
-      >
+      <Typography variant="h2" sx={{ fontSize: tvType.title, lineHeight: 1.1, mb: 1.5 }}>
         Pick a game
       </Typography>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.1vw, 20px)' }}>
-        {games.map((game) => {
-          const sel = game.id === selectedId;
-          return (
-            <Button
-              key={game.id}
-              onClick={() => onSelect(game.id)}
-              sx={{
-                textAlign: 'left',
-                alignItems: 'stretch',
-                flexDirection: 'column',
-                gap: 0.75,
-                p: 'clamp(16px, 1.5vw, 28px)',
-                fontWeight: 400,
-                lineHeight: 1.35,
-                color: tokens.color.onTable,
-                borderRadius: `${tokens.radius.card}px`,
-                border: `1.5px solid ${tokens.color.tableLine}`,
-                '&:hover': { backgroundColor: tokens.color.tableDeep },
-                ...(sel
-                  ? { ...face, borderColor: 'transparent', '&:hover': { backgroundColor: '#fff' } }
-                  : {}),
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'baseline',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  columnGap: 2,
-                }}
-              >
-                <Typography variant="h3" sx={{ fontSize: tvType.title, lineHeight: 1.05 }}>
-                  {game.name}
-                </Typography>
-                {sel ? (
-                  <Box
-                    component="span"
-                    sx={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 0.5,
-                      fontWeight: 700,
-                      fontSize: tvType.body,
-                    }}
-                  >
-                    <Icon name="check" /> selected
-                  </Box>
-                ) : null}
-              </Box>
-              <Typography sx={{ fontSize: tvType.body, lineHeight: 1.35 }}>
-                {game.description}
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: tvType.body,
-                  color: sel ? tokens.color.inkSoft : tokens.color.onTableSoft,
-                }}
-              >
-                {game.minPlayers}–{game.maxPlayers} players
-              </Typography>
-            </Button>
-          );
-        })}
+        {games.map((game) => (
+          <GameCard
+            key={game.id}
+            game={game}
+            picked={game.id === selectedId}
+            onSelect={() => onSelect(game.id)}
+          >
+            {children}
+          </GameCard>
+        ))}
       </Box>
     </Box>
   );
 }
 
-// Past this many players, whole cards no longer fit along the edge of the table.
-const DEALT_MAX = 8;
+// Up to this many players get a large card each in one row; past it, names in compact rows.
+const LARGE_MAX = 6;
+const PLACES = [0, 1, 2, 3, 4, 5] as const;
 
-const dealtSize = 'clamp(13px, 1.1vw, 22px)';
-
-// The empty table shows this many places: the fewest any game can start with.
-const EMPTY_PLACES = [0, 1, 2] as const;
-
-/** Who is in the room, under the join code: a face-down card each, or name tags once the room
- * outgrows that (reads at 50, plan-9 §F2). Waiting players are dimmed. */
+/** Who is in the room, along the foot of the lobby: a card each, with the free places in the first
+ * row outlined, or compact name rows once the room outgrows that (reads at 50, plan-9 §F2).
+ * Waiting players are dimmed. */
 export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
   // Cap comes from the picked game (8.2), never a hardcoded 50. Over the seat cap
-  // it reads seats-vs-waiting (X2), not a nonsensical "15 / 12".
+  // it reads seats-vs-waiting (X2), not a nonsensical "15 of 12".
   const game = gameCatalog().find((g) => g.id === frame.selectedGameId);
   const n = frame.players.length;
   const count =
@@ -117,72 +131,82 @@ export function Roster({ frame }: { frame: ViewFrame }): ReactNode {
       : game === undefined
         ? `${n} in the room`
         : n > game.maxPlayers
-          ? `${game.maxPlayers} playing · ${n - game.maxPlayers} waiting`
-          : `${n} / ${game.maxPlayers} in the room`;
-  const dealt = n <= DEALT_MAX;
+          ? `${game.maxPlayers} playing, ${n - game.maxPlayers} waiting`
+          : `${n} of ${game.maxPlayers} in the room`;
+  const large = n <= LARGE_MAX;
   return (
     <Box>
-      <Typography sx={{ fontSize: tvType.body, color: tokens.color.onTableSoft, mb: 1.5 }}>
+      <Typography variant="h2" sx={{ fontSize: tvType.body, mb: 1.5 }}>
         {count}
       </Typography>
-      {n === 0 ? (
-        <Box aria-hidden sx={{ display: 'flex', gap: 'clamp(14px, 1.7vw, 32px)' }}>
-          {EMPTY_PLACES.map((i) => (
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'repeat(2, minmax(0, 1fr))',
+            sm: 'repeat(3, minmax(0, 1fr))',
+            md: `repeat(${n > 12 ? 8 : 6}, minmax(0, 1fr))`,
+          },
+          gap: large ? 'clamp(10px, 1vw, 18px)' : 'clamp(6px, .6vw, 12px)',
+        }}
+      >
+        {frame.players.map((p) => {
+          const name = p.spectator ? `${p.nickname} (waiting)` : p.nickname;
+          const dim = p.spectator ? { opacity: 0.65 } : {};
+          return large ? (
+            <Box key={p.id} sx={{ ...panel, ...place, ...dim }}>
+              <PlayerTile id={p.id} players={frame.players} sx={{ fontSize: '1.75em' }} />
+              <Box component="span" sx={{ ...nameLines, fontWeight: 600 }}>
+                {name}
+              </Box>
+            </Box>
+          ) : (
             <Box
-              key={i}
+              key={p.id}
               sx={{
-                fontSize: dealtSize,
-                width: '5em',
-                height: '7em',
-                borderRadius: '.6em',
-                border: `2px dashed ${tokens.color.tableLine}`,
+                ...panel,
+                display: 'flex',
+                alignItems: 'center',
+                p: '.35em .5em',
+                fontSize: 'clamp(17px, 1.35vw, 25px)',
+                ...dim,
               }}
-            />
-          ))}
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: dealt
-              ? 'clamp(14px, 1.7vw, 32px)'
-              : 'clamp(10px, 1vw, 18px) clamp(18px, 2vw, 36px)',
-            fontSize: dealt ? 'clamp(18px, 1.5vw, 28px)' : 'clamp(17px, 1.35vw, 24px)',
-          }}
-        >
-          {frame.players.map((p) =>
-            dealt ? (
+            >
+              <PlayerTag
+                id={p.id}
+                players={frame.players}
+                suffix={p.spectator ? ' (waiting)' : ''}
+              />
+            </Box>
+          );
+        })}
+        {large
+          ? PLACES.slice(n).map((i) => (
               <Box
-                key={p.id}
+                key={i}
+                aria-hidden
                 sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 1,
-                  maxWidth: '9em',
-                  fontWeight: 700,
-                  lineHeight: 1.15,
-                  textAlign: 'center',
-                  overflowWrap: 'anywhere',
-                  opacity: p.spectator ? 0.6 : 1,
+                  ...place,
+                  border: `2px dashed ${tokens.color.lineSoft}`,
+                  borderRadius: panel.borderRadius,
                 }}
-              >
-                <CardBack back={playerBack(p.id, frame.players)} sx={{ fontSize: dealtSize }} />
-                <span>{p.spectator ? `${p.nickname} · waiting` : p.nickname}</span>
-              </Box>
-            ) : (
-              <Box key={p.id} sx={{ opacity: p.spectator ? 0.6 : 1 }}>
-                <PlayerTag
-                  id={p.id}
-                  players={frame.players}
-                  suffix={p.spectator ? ' · waiting' : ''}
-                />
-              </Box>
-            ),
-          )}
-        </Box>
-      )}
+              />
+            ))
+          : null}
+      </Box>
     </Box>
   );
 }
+
+const place = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '.45em',
+  minHeight: 'clamp(120px, 10.4vw, 200px)',
+  p: '.6em',
+  fontSize: 'clamp(19px, 1.75vw, 33px)',
+  lineHeight: 1.1,
+  textAlign: 'center',
+} as const;

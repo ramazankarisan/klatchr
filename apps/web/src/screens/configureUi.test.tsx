@@ -36,7 +36,7 @@ describe('host customize questions (Cycle 11)', () => {
     const user = userEvent.setup();
     const t = new FrameTransport(lobbyFrame());
     render(withTheme(<HostScreen transport={t} onExit={() => {}} />));
-    expect(screen.getByText(/using the built-in question bank/i)).toBeTruthy();
+    expect(screen.getByText(/using the built-in questions/i)).toBeTruthy();
     // The one-tap path is untouched: no config sent, Start fires straight away.
     await user.click(screen.getByRole('button', { name: /start the round/i }));
     expect(t.sent).toContainEqual({ type: 'startGame' });
@@ -82,6 +82,6 @@ describe('host customize questions (Cycle 11)', () => {
     // The disclosure shows the real count — not the misleading "built-in" (a reload/rejoin no
     // longer loses the set nor invites a replace-instead-of-append edit).
     expect(screen.getByText(/2 custom questions/i)).toBeTruthy();
-    expect(screen.queryByText(/using the built-in question bank/i)).toBeNull();
+    expect(screen.queryByText(/using the built-in questions/i)).toBeNull();
   });
 });

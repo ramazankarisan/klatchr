@@ -22,6 +22,7 @@ Every change to Klatchr starts as a written plan (research, then plan, then impl
 | [plan-15](plan-15.md) | lead-dev audit: harden, fix, guard, polish, present |
 | [plan-16](plan-16.md) | usage logging: rooms, joins, rounds per game |
 | [plan-17](plan-17.md) | visual redesign: the "Face down" card table |
+| [plan-18](plan-18.md) | visual redesign: "Evening", a colour per player |
 
 The design system's per-cycle history is in [design-changelog.md](design-changelog.md); the decisions
 these plans settled are summarised in [docs/adr/](../adr/).

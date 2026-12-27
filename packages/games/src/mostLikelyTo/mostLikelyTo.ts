@@ -76,7 +76,7 @@ function advance(
 export const mostLikelyTo: Game<MLTState, MLTEvent> = {
   id: 'most-likely-to',
   name: 'Most Likely To',
-  description: 'Everyone votes for who fits the prompt, then the tally is revealed.',
+  description: 'Vote for the person who fits the question best.',
   contexts: ['teams', 'strangers'],
   minPlayers: 3,
   maxPlayers: 20, // D3 (Cycle 13): voting a 20-name list scales; guessing 20 cards does not, so guessWho stays 12

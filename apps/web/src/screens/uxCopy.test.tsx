@@ -51,7 +51,7 @@ const renderHost = (frame: ViewFrame): void => {
 describe('capacity copy from the picked game, never a hardcoded number (8.2)', () => {
   it('host roster shows the count over the game maxPlayers once a game is picked', () => {
     renderHost(hostLobby({ selectedGameId: 'guess-who', players: players(4) }));
-    expect(screen.getByText(/4 \/ 12 in the room/i)).toBeTruthy();
+    expect(screen.getByText(/4 of 12 in the room/i)).toBeTruthy();
   });
 
   it('host roster is just the count before a game is picked (no cap invented)', () => {

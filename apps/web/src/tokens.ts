@@ -1,52 +1,58 @@
 /**
- * Design tokens: the single source in code for design.md's "Face down" direction. A deep berry
- * table with white playing cards on it. The MUI theme (theme.ts) maps these onto
- * palette/typography; the card pieces (components/cards.tsx) read them directly via `sx`.
+ * Design tokens: the single source in code for design.md's "Evening" direction. A quiet, dark
+ * petrol screen where the only bright colours are the players. The MUI theme (theme.ts) maps
+ * these onto palette/typography; the pieces (components/pieces.tsx) read them directly via `sx`.
  */
 export const tokens = {
   color: {
-    table: '#6A1039', // the ground of every screen
-    onTable: '#FFFFFF',
-    onTableSoft: '#F0D3DF', // secondary text on the table (AA)
-    tableLine: '#C08BA3', // outlines and rules on the table (non-text, ≥3:1)
-    tableDeep: '#4D0A29', // wells and tracks on the table
-    card: '#FFFFFF',
-    ink: '#3D0720', // text on a card, and on the action blue
-    inkSoft: '#75465A', // secondary text on a card (AA)
-    cardLine: '#DCC6D0', // outlines and rules on a card
-    cardWell: '#F7EEF2', // a quiet fill on a card
-    action: '#A9DCF2', // the primary button, the current pick, the leader. Nothing else.
-    actionDeep: '#8CCBE6', // its hover
-    good: '#0D6B5C', // a right guess, on a card only
-    bad: '#B3261E', // failure and destructive actions, on a card only
+    ground: '#11343A', // every screen
+    panel: '#1A454B', // a card, a row, a dialog
+    control: '#285A61', // a secondary button; the hover of a panel
+    well: '#0C272C', // tracks and quiet fills
+    line: '#7FA9AB', // outlines (non-text, ≥3:1 on ground and panel)
+    lineSoft: '#3D6B70', // rules inside a panel, decorative only
+    text: '#EEF6F3', // text, and the fill of the primary button and the current pick
+    textSoft: '#B5CFCD', // secondary text (AA on ground, panel and control)
+    ink: '#0F2A2F', // text on a player's colour, on the primary button and in a field
+    inkSoft: '#4A6468', // placeholder text in a field
+    field: '#FFFFFF',
+    good: '#7FE0A8', // a right guess
+    bad: '#FFB0A3', // a wrong guess, a dead end
+    danger: '#C93423', // the fill of a destructive confirm
   },
-  /** Card-back colours. With the three patterns they make 24 different backs. */
-  backs: ['#C2255C', '#D9820B', '#2563C9', '#7A4BC2', '#0D7F6C', '#B8420F', '#4C7A1D', '#465A70'],
-  font: {
-    display: '"Rokkitt", Rockwell, Georgia, serif',
-    body: '"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif',
-  },
-  radius: { card: 10, control: 8 },
-  elevation: { card: '0 4px 12px rgba(42,3,21,.45)' },
+  /** Player colours, all dark-ink on bright. The first ones differ most, for small rooms. */
+  players: [
+    '#FF6B57',
+    '#5DA9FF',
+    '#F4C84A',
+    '#58C27D',
+    '#F48AC4',
+    '#4FD0D8',
+    '#FF9D4D',
+    '#B49BFF',
+    '#B6D84C',
+    '#E8A0A0',
+    '#C9D6DD',
+    '#D9AB6B',
+  ],
+  font: 'Gabarito, system-ui, -apple-system, "Segoe UI", sans-serif',
+  radius: { card: 14, control: 12 },
 } as const;
 
-/** A player's own card back: a colour and one of three patterns. */
-export interface Back {
+/** A player's own mark: a colour, and a square or (past the first 12) a round tile. */
+interface Mark {
   color: string;
-  pattern: number;
+  round: boolean;
 }
 
-const PATTERNS = 3;
-
-/** A stable card back per player, by roster position, else hashed from id. Colour and
- * pattern both step per player, so neighbours differ in both and the first 24 backs are unique. */
-export function playerBack(id: string, roster: readonly { id: string }[]): Back {
+/** A stable mark per player, by roster position, else hashed from id. The first 24 differ. */
+export function playerMark(id: string, roster: readonly { id: string }[]): Mark {
   const pos = roster.findIndex((p) => p.id === id);
   const idx = pos >= 0 ? pos : hash(id);
-  const n = tokens.backs.length;
+  const n = tokens.players.length;
   return {
-    color: tokens.backs[idx % n] ?? tokens.backs[0],
-    pattern: idx % PATTERNS,
+    color: tokens.players[idx % n] ?? tokens.players[0],
+    round: Math.floor(idx / n) % 2 === 1,
   };
 }
 

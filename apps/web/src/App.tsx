@@ -1,6 +1,7 @@
 import { Box, Button, Container, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { CardBack, face, turnUp } from './components/cards.js';
+import { Icon } from './components/icons.js';
+import { panel } from './components/pieces.js';
 import { codeFromLocation, forgetJoinLink } from './joinLink.js';
 import { HostScreen } from './screens/HostScreen.js';
 import { PlayerScreen } from './screens/PlayerScreen.js';
@@ -22,63 +23,57 @@ type Screen =
 
 const column = { display: 'flex', flexDirection: 'column' } as const;
 
-// The landing's picture: a hand of the players' card backs, fanned, with the K turned up.
-const HAND = [-24, -8, 8, 24] as const;
+// The landing's picture: a round of Guess Who Said It, one answer already revealed.
+const SAMPLE = [
+  { text: 'Soup is a drink', author: null },
+  { text: 'Breakfast is overrated', author: 'Mira' },
+  { text: 'Cold pizza is the better pizza', author: null },
+] as const;
 
-function Hand(): ReactNode {
+function Sample(): ReactNode {
   return (
     <Box
       aria-hidden
       sx={{
-        position: 'relative',
-        fontSize: { xs: 25, md: 44 },
-        width: '13em',
-        height: '10em',
-        flex: '0 0 auto',
-        alignSelf: 'center',
+        ...column,
+        flex: { md: '0 1 40%' },
+        gap: { xs: 1.5, md: 2.5 },
+        fontSize: { xs: 20, md: 'clamp(24px, 1.95vw, 38px)' },
+        lineHeight: 1.2,
       }}
     >
-      {HAND.map((angle, i) => {
-        const place = {
-          position: 'absolute',
-          left: '4em',
-          top: '1.4em',
-          transformOrigin: '50% 135%',
-          transform: `rotate(${angle}deg)`,
-        } as const;
-        return i < HAND.length - 1 ? (
-          <CardBack
-            key={angle}
-            back={{ color: tokens.backs[i + 1] ?? tokens.backs[0], pattern: i }}
-            sx={place}
-          />
-        ) : (
-          <Box key={angle} sx={place}>
-            <Box
-              sx={{
-                ...face,
-                ...turnUp(0),
-                width: '5em',
-                height: '7em',
-                borderRadius: '.6em',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <Box
-                sx={{
-                  fontFamily: tokens.font.display,
-                  fontWeight: 700,
-                  fontSize: '5em',
-                  lineHeight: 1,
-                }}
-              >
-                K
-              </Box>
-            </Box>
+      {SAMPLE.map(({ text, author }) => (
+        <Box
+          key={text}
+          sx={{
+            ...panel,
+            overflow: 'hidden',
+            ...(author === null ? {} : { borderColor: tokens.players[0] }),
+          }}
+        >
+          <Box sx={{ p: '.65em .85em', fontWeight: 600 }}>{text}</Box>
+          <Box
+            sx={{
+              py: '.4em',
+              ...(author === null
+                ? {
+                    borderTop: `2px dashed ${tokens.color.line}`,
+                    color: tokens.color.textSoft,
+                    fontSize: '.8em',
+                    px: '1.0625em',
+                  }
+                : {
+                    backgroundColor: tokens.players[0],
+                    color: tokens.color.ink,
+                    fontWeight: 700,
+                    px: '.85em',
+                  }),
+            }}
+          >
+            {author ?? 'Who wrote this?'}
           </Box>
-        );
-      })}
+        </Box>
+      ))}
     </Box>
   );
 }
@@ -89,26 +84,48 @@ function Landing({ onHost, onJoin }: { onHost: () => void; onJoin: () => void })
       sx={{
         flex: 1,
         display: 'flex',
-        flexDirection: { xs: 'column', md: 'row-reverse' },
+        flexDirection: { xs: 'column-reverse', md: 'row-reverse' },
         alignItems: { xs: 'stretch', md: 'center' },
         justifyContent: { xs: 'center', md: 'space-between' },
-        gap: { xs: 5, md: 6 },
+        gap: { xs: 5, md: 10 },
       }}
     >
-      <Hand />
+      <Sample />
       <Box sx={{ ...column, gap: 3 }}>
-        <Typography variant="h1" sx={{ fontSize: { xs: 72, md: 128 }, lineHeight: 0.85 }}>
+        <Typography
+          variant="h1"
+          sx={{ fontSize: { xs: 56, md: 'clamp(76px, 6vw, 116px)' }, lineHeight: 1 }}
+        >
           Klatchr
         </Typography>
-        <Typography sx={{ fontSize: { xs: 19, md: 24 }, lineHeight: 1.4, maxWidth: '32ch' }}>
+        <Typography
+          sx={{
+            fontSize: { xs: 20, md: 'clamp(23px, 1.75vw, 34px)' },
+            lineHeight: 1.4,
+            maxWidth: '32ch',
+          }}
+        >
           Party games for a room of colleagues. One shared screen, and everyone plays from their
           phone.
         </Typography>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
-          <Button variant="contained" size="large" onClick={onHost} sx={{ px: 3.5 }}>
+          <Button
+            variant="contained"
+            size="large"
+            onClick={onHost}
+            startIcon={<Icon name="plus" />}
+            sx={{ px: 3 }}
+          >
             Host a room
           </Button>
-          <Button variant="outlined" size="large" color="inherit" onClick={onJoin} sx={{ px: 3.5 }}>
+          <Button
+            variant="outlined"
+            size="large"
+            color="inherit"
+            onClick={onJoin}
+            startIcon={<Icon name="phone" />}
+            sx={{ px: 3 }}
+          >
             Join a room
           </Button>
         </Box>
@@ -152,7 +169,10 @@ export function App(): ReactNode {
   if (screen.mode === 'landing' || screen.mode === 'join') {
     return (
       <Box sx={{ minHeight: '100dvh', display: 'flex' }}>
-        <Container maxWidth="lg" sx={{ ...column, py: { xs: 3, sm: 6 } }}>
+        <Container
+          maxWidth={screen.mode === 'landing' ? 'xl' : 'lg'}
+          sx={{ ...column, py: { xs: 3, sm: 6 }, px: { md: 'clamp(48px, 6vw, 100px)' } }}
+        >
           {screen.mode === 'landing' ? (
             <Landing
               onHost={() => {

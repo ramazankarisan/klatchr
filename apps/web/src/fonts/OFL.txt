@@ -1,5 +1,4 @@
-Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
-Copyright 2016 The Rokkit Project Authors (https://github.com/googlefonts/RokkittFont)
+Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -2,17 +2,16 @@ import { Box, Button, Typography } from '@mui/material';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Board, tvType } from '../components/board.js';
 import { ConfirmDialog, confirmDialogFor } from '../components/confirmDialog.js';
+import { Icon, type IconName } from '../components/icons.js';
 import { RoundStandings } from '../components/standings.js';
 import { Recover } from '../components/surface.js';
-import { BoardHowTo } from '../games/howTo.js';
 import { gameCatalog, viewsFor } from '../games/registry.js';
 import { GameLabel } from '../games/viewKit.js';
-import { tokens } from '../tokens.js';
 import type { Action, Transport, ViewFrame } from '../transport/types.js';
 import { useScreen } from '../useScreen.js';
 import { CustomizeQuestions } from './customizeQuestions.js';
 import { GamePicker, Roster } from './hostLobby.js';
-import { LeaveControl, RoundLabel, joinHost } from './hostParts.js';
+import { RoundLabel, joinHost } from './hostParts.js';
 import { phaseAnnouncement } from './phaseLabel.js';
 
 /** The host's one control button, resolved for any game from the current frame. */
@@ -55,11 +54,16 @@ function startHint(frame: ViewFrame): string | null {
     : null;
 }
 
-// Board-scale buttons (UX-1): the primary is the action blue (theme), the rest outlined.
+/** The icon of the host's primary button. */
+function controlIcon(phase: ViewFrame['phase'], advancing: boolean): IconName {
+  return phase === 'LOBBY' ? 'play' : advancing ? 'eye' : 'next';
+}
+
+// Board-scale buttons (UX-1): the primary is filled, the rest outlined.
 const bigButton = {
   fontSize: tvType.button,
-  minHeight: 'clamp(52px, 4.4vw, 76px)',
-  px: 'clamp(24px, 2.4vw, 44px)',
+  minHeight: 'clamp(52px, 3.9vw, 72px)',
+  px: 'clamp(20px, 1.8vw, 36px)',
 } as const;
 
 export function HostScreen({
@@ -136,6 +140,7 @@ export function HostScreen({
     sx: bigButton,
   } as const;
   // The primary button always ends the bar, so it never moves between phases or hints.
+  // Closing the room starts it, as far as the bar allows from the button pressed every round.
   const controls = (
     <Box
       sx={{
@@ -146,18 +151,38 @@ export function HostScreen({
         flexWrap: 'wrap',
       }}
     >
-      {hint !== null ? (
-        <Typography sx={{ mr: 'auto', color: tokens.color.onTableSoft, fontSize: tvType.body }}>
-          {hint}
-        </Typography>
-      ) : null}
+      <Box
+        sx={{ mr: 'auto', display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 2 }}
+      >
+        <Button
+          {...secondary}
+          startIcon={<Icon name="cross" />}
+          onClick={() => setConfirm('leave')}
+        >
+          Close room
+        </Button>
+        {showPicker ? null : <GameLabel name={game?.name} />}
+        {frame.round > 0 ? (
+          <RoundLabel
+            round={frame.round}
+            total={frame.roundsTotal}
+            over={over}
+            exhausted={exhausted}
+          />
+        ) : null}
+        {hint !== null ? <Typography sx={{ fontSize: tvType.body }}>{hint}</Typography> : null}
+      </Box>
       {roundOver ? (
-        <Button {...secondary} onClick={() => setConfirm('change')}>
+        <Button
+          {...secondary}
+          startIcon={<Icon name="swap" />}
+          onClick={() => setConfirm('change')}
+        >
           Change game
         </Button>
       ) : null}
       {frame.phase === 'IN_GAME' ? (
-        <Button {...secondary} onClick={() => setConfirm('end')}>
+        <Button {...secondary} startIcon={<Icon name="stop" />} onClick={() => setConfirm('end')}>
           End round
         </Button>
       ) : null}
@@ -166,6 +191,7 @@ export function HostScreen({
           variant="contained"
           size="large"
           sx={bigButton}
+          startIcon={<Icon name={controlIcon(controlFrame.phase, frame.phase === 'IN_GAME')} />}
           disabled={control.actions.length === 0 || customizeBlocked || (exhausted && showPicker)}
           onClick={() => {
             for (const action of control.actions) {
@@ -184,26 +210,7 @@ export function HostScreen({
       // Code-first only in the real lobby; in-game the code sits small in the corner.
       joinHost={joinHost()}
       codeFirst={frame.phase === 'LOBBY'}
-      heroFoot={
-        <>
-          {game !== undefined && game.howTo.length > 0 ? <BoardHowTo game={game} /> : null}
-          <Roster frame={frame} />
-        </>
-      }
-      badge={
-        <>
-          {showPicker ? null : <GameLabel name={game?.name} />}
-          {frame.round > 0 ? (
-            <RoundLabel
-              round={frame.round}
-              total={frame.roundsTotal}
-              over={over}
-              exhausted={exhausted}
-            />
-          ) : null}
-        </>
-      }
-      corner={<LeaveControl onLeave={() => setConfirm('leave')} />}
+      below={<Roster frame={frame} />}
       reconnecting={reconnecting}
       announce={phaseAnnouncement(frame)}
       foot={controls}
@@ -214,17 +221,18 @@ export function HostScreen({
             games={gameCatalog()}
             selectedId={frame.selectedGameId}
             onSelect={(id) => send({ type: 'selectGame', gameId: id })}
-          />
-          {views?.packs !== undefined && frame.selectedGameId !== null ? (
-            <CustomizeQuestions
-              key={frame.selectedGameId}
-              code={frame.code}
-              gameId={frame.selectedGameId}
-              packs={views.packs}
-              onConfigure={(next) => send({ type: 'configureGame', config: { prompts: next } })}
-              onBlockedChange={onCustomizeBlocked}
-            />
-          ) : null}
+          >
+            {views?.packs !== undefined && frame.selectedGameId !== null ? (
+              <CustomizeQuestions
+                key={frame.selectedGameId}
+                code={frame.code}
+                gameId={frame.selectedGameId}
+                packs={views.packs}
+                onConfigure={(next) => send({ type: 'configureGame', config: { prompts: next } })}
+                onBlockedChange={onCustomizeBlocked}
+              />
+            ) : null}
+          </GamePicker>
           {frame.phase === 'LOBBY' ? null : (
             <Box sx={{ mt: 4 }}>
               <Roster frame={frame} />
@@ -234,14 +242,11 @@ export function HostScreen({
       ) : (
         <Box
           sx={{
-            display: 'grid',
-            // The round's result and the standings share one screen, side by side.
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: roundOver ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr)',
-            },
-            gap: 'clamp(28px, 3.4vw, 68px)',
-            alignItems: 'start',
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: 'clamp(16px, 1.7vw, 34px)',
           }}
         >
           <views.Host view={frame.gameView} players={frame.players} />
@@ -251,6 +256,7 @@ export function HostScreen({
               session={frame.sessionScores}
               players={frame.players}
               title={exhausted ? 'Final standings' : 'Standings so far'}
+              final={exhausted}
             />
           ) : null}
         </Box>

@@ -37,7 +37,7 @@ export function ConfirmDialog({
         <DialogContentText>{body}</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onCancel} color="inherit" size="large" autoFocus>
+        <Button onClick={onCancel} variant="outlined" color="inherit" size="large" autoFocus>
           Cancel
         </Button>
         <Button

@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { type ReactNode, useCallback } from 'react';
-import { CodeCards } from '../components/cards.js';
+import { PlayerTag, RoomCode } from '../components/pieces.js';
 import { SessionStandings } from '../components/standings.js';
 import { Phone, Recover } from '../components/surface.js';
 import { gameCatalog, viewsFor } from '../games/registry.js';
@@ -12,20 +12,19 @@ import { useScreen } from '../useScreen.js';
 import { phaseAnnouncement } from './phaseLabel.js';
 import { PhoneLobby } from './phoneLobby.js';
 
-/** The phone header: the wordmark, your name (omitted in the waiting room, whose card
- * carries it) and the room code. */
-function Brand({ code, name }: { code: string; name?: string }): ReactNode {
+/** The phone header: you (your tile and name; the wordmark in the waiting room, which shows you
+ * larger below) and the room code. */
+function Brand({ code, you }: { code: string; you?: ReactNode }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Typography variant="h3" component="p" sx={{ fontSize: 24 }}>
-        Klatchr
-      </Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-        {name !== undefined ? (
-          <Typography sx={{ fontSize: 17, fontWeight: 700 }}>{name}</Typography>
-        ) : null}
-        <CodeCards code={code} size="small" />
-      </Box>
+    <Box
+      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 21 }}
+    >
+      {you ?? (
+        <Typography variant="h3" component="p" sx={{ fontSize: 24 }}>
+          Klatchr
+        </Typography>
+      )}
+      <RoomCode code={code} size="small" />
     </Box>
   );
 }
@@ -45,8 +44,8 @@ function SessionLine({ frame, id }: { frame: ViewFrame; id: string }): ReactNode
         display: 'flex',
         alignItems: 'center',
         gap: 2,
-        fontSize: 17,
-        color: tokens.color.onTableSoft,
+        fontSize: 18,
+        color: tokens.color.textSoft,
         fontVariantNumeric: 'tabular-nums',
       }}
     >
@@ -72,10 +71,10 @@ function Centered({ title, body }: { title: string; body: string }): ReactNode {
         gap: 1,
       }}
     >
-      <Typography variant="h2" sx={{ fontSize: 34, lineHeight: 1.05 }}>
+      <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.15 }}>
         {title}
       </Typography>
-      <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 18 }}>{body}</Typography>
+      <Typography sx={{ color: tokens.color.textSoft, fontSize: 20 }}>{body}</Typography>
     </Box>
   );
 }
@@ -138,7 +137,7 @@ export function PlayerScreen({
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           columnGap: 2,
-          borderTop: `1px solid ${tokens.color.tableLine}`,
+          borderTop: `2px solid ${tokens.color.lineSoft}`,
           pt: 1.25,
         }}
       >
@@ -148,7 +147,7 @@ export function PlayerScreen({
     );
   const header = (
     <>
-      <Brand code={frame.code} name={me?.nickname ?? 'You'} />
+      <Brand code={frame.code} you={<PlayerTag id={id} players={frame.players} />} />
       {gameLine}
     </>
   );
@@ -173,7 +172,7 @@ export function PlayerScreen({
   }
   if (frame.phase === 'LOBBY') {
     // The waiting room (UX-2): the header (code, and between rounds the game and
-    // session line; "Next up" names the game before that), then its own top row: your card and Leave room.
+    // session line; "Next up" names the game before that), then its own top row: you and Leave room.
     return (
       <Phone reconnecting={reconnecting} announce={announce}>
         <Brand code={frame.code} />
@@ -205,7 +204,7 @@ export function PlayerScreen({
       {me?.spectator === true ? (
         <Centered
           title="You’re up next round"
-          body={`This round is full${seats !== undefined ? ` (${seats} seats)` : ''}. You’ll be dealt in when the host starts again.`}
+          body={`This round is full${seats !== undefined ? ` (${seats} seats)` : ''}. You’ll join in when the host starts again.`}
         />
       ) : views === null ? (
         <Centered title="Waiting" body="The host is setting up." />

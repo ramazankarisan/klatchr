@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { tvType } from '../components/board.js';
 import { Icon } from '../components/icons.js';
 import { PromptSetEditor } from '../games/PromptSetEditor.js';
+import { tokens } from '../tokens.js';
 import { rememberQuestions, storedQuestions } from '../transport/factory.js';
 
 /**
@@ -38,34 +39,25 @@ export function CustomizeQuestions({
     return () => onBlockedChange(false);
   }, [open, count, onBlockedChange]);
   return (
-    <Box sx={{ mt: 2.5 }}>
-      <Button
-        onClick={() => setOpen((v) => !v)}
-        fullWidth
-        color="inherit"
-        sx={{
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          columnGap: 2,
-          px: 0,
-          fontWeight: 400,
-          fontSize: tvType.body,
-          textAlign: 'left',
-        }}
-      >
-        <Box component="span">
+    <Box sx={{ mt: 'clamp(10px, 1vw, 18px)' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 16px' }}>
+        <Button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          variant="outlined"
+          color="inherit"
+          startIcon={<Icon name={open ? 'check' : 'pencil'} />}
+          sx={{ px: 2, fontSize: tvType.body }}
+        >
+          {open ? 'Done' : 'Customize questions'}
+        </Button>
+        <Box component="span" sx={{ fontSize: tvType.body, color: tokens.color.textSoft }}>
           {count === 0
-            ? 'Using the built-in question bank'
+            ? 'Using the built-in questions'
             : `${count} custom ${count === 1 ? 'question' : 'questions'}`}
         </Box>
-        <Box
-          component="span"
-          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontWeight: 700 }}
-        >
-          {open ? 'Done' : 'Customize'} <Icon name={open ? 'up' : 'down'} />
-        </Box>
-      </Button>
-      <Box sx={{ mt: 1, display: open ? 'block' : 'none' }}>
+      </Box>
+      <Box sx={{ mt: 2, display: open ? 'block' : 'none' }}>
         <PromptSetEditor
           packs={packs}
           initial={initial}

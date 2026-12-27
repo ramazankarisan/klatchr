@@ -25,18 +25,18 @@ Klatchr is Jackbox-shaped: one shared screen plus phones.
 - **Player phone** — compact, portrait, touch. One primary action per phase
   (type an answer, pick a guess). Thumb-reachable controls.
 
-## Design direction: Face down (chosen 2026-12-26)
+## Design direction: Evening (chosen 2026-12-27)
 
-Both games are about a secret and a reveal, so the app is a **card table**. The ground is a deep
-berry table. **A card's back is a person; a card's face is something said.** An answer lands face
-down when it is sent and turns up when the host shows the cards. The room code is dealt as four
-cards. Nothing else is a card: lists, forms, headings and standings sit straight on the table.
+A quiet, dark petrol screen where **the only bright colours are the people**. Each player owns a
+colour and a tile with their initial, from the lobby to the last result. An answer goes up with an
+empty strip under it; at the reveal every strip fills with its author's colour at once. That is the
+loudest moment, and every other screen stays quieter so that it can be.
 
 One committed look for every light condition; there is no light or dark variant.
 
-It replaced the paper / bulletin-board direction (Cycles 1 to 16), whose history is in the
-changelog. The three directions it was chosen from are in
-[design directions](https://claude.ai/artifact/3TukMQ9UzVm7UDBCezNEVQ).
+It replaced "Face down" (plan-17), whose playing cards the owner found too much of a theme. The
+three directions it was chosen from are in
+[design directions](https://claude.ai/artifact/FUFDwEU73CS7yPPwv5okNU).
 
 ## Tokens
 
@@ -44,42 +44,42 @@ Code reads these from `apps/web/src/tokens.ts`.
 
 | Token | Value | Notes |
 |---|---|---|
-| color.table | `#6A1039` | the ground of every screen |
-| color.onTable | `#FFFFFF` | text on the table |
-| color.onTableSoft | `#F0D3DF` | secondary text on the table (AA) |
-| color.tableLine | `#C08BA3` | outlines, rules and trailing bars on the table, non-text |
-| color.tableDeep | `#4D0A29` | wells and hover fills on the table |
-| color.card | `#FFFFFF` | a face-up card, a field, a dialog |
-| color.ink | `#3D0720` | text on a card and on the action blue |
-| color.inkSoft | `#75465A` | secondary text on a card (AA) |
-| color.cardLine / cardWell | `#DCC6D0` / `#F7EEF2` | rules and quiet fills on a card |
-| color.action | `#A9DCF2` | the primary button, the current pick, the leader. Nothing else |
-| color.actionDeep | `#8CCBE6` | its hover |
-| color.good / bad | `#0D6B5C` / `#B3261E` | right guess / failure and destructive, on a card only |
-| backs[8] | `#C2255C #D9820B #2563C9 #7A4BC2 #0D7F6C #B8420F #4C7A1D #465A70` | card-back colours |
-| font.display | Rokkitt 700 | headings, prompts, card faces, the room code |
-| font.body | Hanken Grotesk 400 to 700 | everything else, labels and buttons included |
-| radius.card / control | `10px` / `8px` | cards / buttons and fields. No pills |
-| elevation.card | `0 4px 12px rgba(42,3,21,.45)` | the one shadow, on cards only |
+| color.ground | `#11343A` | every screen |
+| color.panel | `#1A454B` | a panel, a row, a dialog |
+| color.control | `#285A61` | a secondary button; the hover of a panel |
+| color.well | `#0C272C` | tracks and quiet fills |
+| color.line / lineSoft | `#7FA9AB` / `#3D6B70` | outlines (3:1 and up) / rules inside a panel and free places, decorative |
+| color.text | `#EEF6F3` | text; also the fill of the primary button and of a leading row, and the outline of the current pick |
+| color.textSoft | `#B5CFCD` | secondary text (AA on ground, panel and control) |
+| color.ink / inkSoft | `#0F2A2F` / `#4A6468` | text on a player's colour, on the primary button and in a field / placeholders |
+| color.field | `#FFFFFF` | fields |
+| color.good / bad | `#7FE0A8` / `#FFB0A3` | a right guess / a wrong guess or a dead end, always with an icon |
+| color.danger | `#C93423` | the fill of a destructive confirm |
+| players[12] | see `tokens.ts` | bright colours that carry dark ink. The first ones differ most |
+| font | Gabarito 400 to 900 | everything |
+| radius.card / control | `14px` / `12px` | panels / buttons and fields. No pills |
 
-**Card backs.** `playerBack` gives each player a colour and one of three patterns (diamonds, stripes,
-dots) by roster position. Both step per player, so neighbours differ in both and the first 24
-players all differ. A back is never the only label: the name always stands beside it.
+**Players.** `playerMark` gives each player a colour by roster position, on a rounded square; from
+the 13th on the colours repeat on a round tile, so the first 24 all differ. Colour is never the only
+label: the name always stands beside or on it. Nothing else in the app uses these colours.
 
-**Fonts** are self-hosted in `apps/web/src/fonts` (`OFL.txt`), latin and latin-ext.
+**Pieces** (`components/pieces.tsx`): `panel` (the one container: fill and outline, no shadow),
+`PlayerTile`, `PlayerTag`, `RoomCode`. Names wrap to two lines, then end in "…".
 
-**Two grounds, one set of components.** Text, labels and quiet buttons inherit `currentColor`, so
-the same picker works on the table and on a card. MUI is the component library; `theme.ts` maps
-the tokens.
+**Fonts** are self-hosted in `apps/web/src/fonts` (`OFL.txt`), latin and latin-ext. MUI is the
+component library; `theme.ts` maps the tokens.
 
-**Motion.** One effect: `turnUp`, a card turning face up (320ms, dealt 60ms apart). It is used
-when the answers go up, at the reveal and on the winner. All motion is off under
-`prefers-reduced-motion`.
+**Motion.** One effect: `fillIn`, a player's colour rising into place (360ms, all at the same
+moment). It is off under `prefers-reduced-motion`.
 
-**Not used.** Small capitals or labels above a heading, monospace, pills, tape, stamps, gradients
-behind content, text glyphs standing in for icons (use `components/icons.tsx`), dashes in UI copy.
+**Buttons** have a fill or a border, and an icon when they sit in the board's bar or start
+something. The primary is the only light one.
 
-**Wording.** Plain and short. Buttons name what happens ("Send answer", "Choose who wrote it").
+**Not used.** Themes and props (cards, paper, tape), poster-size type, small capitals or labels
+above a heading, monospace, pills, shadows, gradients, text glyphs standing in for icons (use
+`components/icons.tsx`), dashes in UI copy.
+
+**Wording.** Plain and short. Buttons name what happens ("Send answer", "Choose a name").
 
 ## Patterns (current)
 
@@ -90,83 +90,88 @@ changes a pattern, update it here and log the cycle there.
 ### Both surfaces
 
 - **Layout.** The phone fills the viewport: a fluid column, `max-width ~480px`, centered,
-  `min-height: 100dvh`, with the primary action in thumb reach. The board is
-  `width: min(100%, 1800px)` with `clamp()` type, sized for a TV across a room: prompt
-  `clamp(38px, 5vw, 88px)`, smaller once answers or results are the thing to read, body from 17px.
+  `min-height: 100dvh`, with the primary action in thumb reach. The board fills
+  the screen, its content up to 1800px wide, with `clamp()` type sized for a TV across a room: prompt
+  `clamp(34px, 4.1vw, 78px)`, smaller once answers or results are the thing to read, body from 18px.
   The board's controls sit in a bar that stays on the bottom edge however long the page is, with
-  the primary button always at its right end and any hint at its left.
-- **Contrast (WCAG AA).** Primary buttons are ink on the action blue; secondary text is `onTableSoft`
-  on the table and `inkSoft` on a card. Tap targets are at least 44px, with one `h1` per screen.
+  the primary button always at its right end and Close room at its left, followed by the game, the
+  round and any hint.
+- **Contrast (WCAG AA).** Every text pair is at least 4.5:1, every outline 3:1. Tap targets are at least 44px, with one `h1` per screen.
 - **No hardcoded host or cap** (the VITE_WS_URL rule). The join line comes from
   `window.location.host`; player-count copy comes from the picked game's `maxPlayers`.
-- **Reconnecting.** A full-width action-blue strip ("Reconnecting…") sits along the top of the board or phone, and the content dims to about 50% behind it.
+- **Reconnecting.** A full-width off-white strip ("Reconnecting…") sits along the top of the board or phone, and the content dims to about 50% behind it.
   It is non-blocking: taps queue and flush on reconnect. It clears the moment the socket is
   live. The first connect keeps its own "Joining… / Opening the room…" placeholder.
 - **Errors and dead ends.** A bad code, a full or closed room, or a failed host resume
-  replaces the screen: a face-up card with a red `!`, a human title ("No room 'ZZZZ'"), one
+  replaces the screen: a large outlined `!`, a human title ("No room 'ZZZZ'"), one
   line of reason, and a recover button ("Try another code" / "Back"). There is never an
   infinite spinner.
-- **Confirm dialogs.** One shared `ConfirmDialog` guards End round, Change game, Leave &
-  close room and Leave room. Cancel is the safe default; Leave & close room and Leave room confirm in red.
+- **Confirm dialogs.** One shared `ConfirmDialog` guards End round, Change game, Close room
+  and Leave room. Cancel is the safe default; Close room and Leave room confirm in red.
 - **Phase announcements.** `Board` and `Phone` each hold one visually hidden, polite live
   region that says "Now: `<phase>`", using each game's `phaseNames`.
 
 ### Host board
 
-- **Lobby.** The room code as four cards, `clamp(96px, 9.8vw, 190px)`, is the largest thing on the
-  board, with "Join at `<host>/<CODE>`" under it, then the picked game's three how-to-play steps, then
-  who is in the room.
-  Beside it, "Pick a game": one outlined option per game (name, blurb, player range), and the pick
-  becomes a white card. An empty room shows three dashed places. Up to 8
-  players get a whole face-down card each; past that the roster turns into small backs with names,
-  laid out for 50. In game and on standings, the code moves to the top-right corner with a small
+- **Lobby.** "Join at `<host>/<CODE>`" over the room code, `clamp(130px, 13.6vw, 260px)`, the largest
+  thing on the board. Beside it, "Pick a game": a panel per game (icon, name, player range, one
+  line). The picked one gets a light outline and a check, and opens up with its how-to-play steps and
+  its questions. Along the foot, who is in the room: up to 6 players get a panel each with a large
+  tile, and the free places of that row are dashed; past that, compact name rows, laid out for 50. In
+  game and on standings, the code moves to the top-right corner beside the question, with a small
   "join at `<host>/<CODE>`" line, since latecomers join as spectators.
-- **Questions.** Under the picked game, one disclosure ("Using the built-in question bank ·
-  Customize") opens the shared `PromptSetEditor` on a white card. Pack buttons toggle (filled with
-  a check when added), rows drag to reorder (list order is ask order) and each can be removed, a
-  field adds your own. An opened, emptied list disables Start with a hint.
-- **Who has acted.** One `ActedProgress`: "N of M `<verb>`", then a place per seated player: a
-  face-down card once they have acted, an empty dashed place marked "thinking…" until then. It
-  shows who acted, never what, and no player name appears anywhere else on the board before the
-  reveal. Most Likely To has no target and no running tally, since the host view is the strictest.
-- **Results.** Guess Who keeps the question up, with "Who wrote what" under it: the answer cards with each author's back and name.
-  Most Likely To puts the winner (or every tied winner) on a card over a ranked bar tally, leaders
-  in the action blue.
-- **Standings.** One ranked table (`RoundStandings`) beside the result: `#`, Player, This round
-  (`+N` or a quiet `0`), Total. Competition ranking (1, 1, 3); every player on the top total above 0 is on
-  the action blue. The top bar reads `Round N of M` in play and `Round N of M · standings` after
-  (`Round N` / `Round N · standings` when the set is unbounded), never "done". Once the question
-  set is spent it reads `All N questions played` and offers only Change game and Leave, never New
-  round.
-- **Leave & close room…** is a quiet underlined control in the top-right corner. It closes
+- **Questions.** In the picked game, "Customize questions" opens the shared `PromptSetEditor` in place
+  of the how-to-play steps. Pack buttons toggle (filled with a check when added), a field adds your
+  own, rows drag to reorder (list order is ask order) and each can be removed; the list scrolls in
+  itself. An opened, emptied list disables Start with a hint.
+- **Who has acted.** One `ActedProgress`: "N of M `<verb>`", then an entry per seated player: their
+  tile in colour and a check once they have acted, a dashed outline without colour until then
+  ("thinking…", read out only in a big room). Large while people answer or vote, one compact row
+  under the answers while they guess. It shows who acted, never what, and no player name appears
+  anywhere else on the board before the reveal. Most Likely To has no target and no running tally,
+  since the host view is the strictest.
+- **Answers.** A panel per answer in 2 to 4 columns, with a dashed strip "Who wrote this?". Past 6
+  answers, and past 80 characters, the type steps down so that 12 fit a TV.
+- **Results.** Guess Who keeps the question up and fills each strip with its author's colour, name and
+  round points. Most Likely To puts the winner (or every tied winner) on a block of their colour
+  beside a ranked bar per player; a full bar would be every vote. No votes, no bar.
+- **Standings.** One ranked table (`RoundStandings`) along the foot of the result, an entry per
+  player: `#`, Player, Total; "This round" (`+N` or `0`) is read out, since the result above shows it.
+  Competition ranking (1, 1, 3); every player on the top total above 0 is on the light fill, or on
+  their own colour, larger, once the set is over. The bottom bar reads `Round N of M` in play and
+  `Round N of M · standings` after (`Round N` / `Round N · standings` when the set is unbounded),
+  never "done". Once the question set is spent it reads `All N questions played` and offers only
+  Change game and Close room, never New round.
+- **Close room** sits at the left end of the bottom bar, away from the round's own buttons. It closes
   the room for everyone and returns to the landing.
 
 ### Player phone
 
 - **Join.** `/<CODE>` or `?code=` (any case, only a code `isRoomCode` accepts) opens the
-  join form with the code dealt as cards under "Joining room", a "Not this room?"
-  link, and focus on the name. Without a link, the code field carries
+  join form with the code large under "Joining room", a "Not this room?"
+  button, and focus on the name. Without a link, the code field carries
   `autoCapitalize`/`inputMode`/`autoFocus` hints. A Back control returns to the landing. Once used, the address
   is replaced with `/` (a `replaceState`, no new history entry).
 - **Waiting room.** The header (wordmark and code, plus the game and your standing between rounds),
-  your own card back and name, "Leave room", "You’re in. Waiting for the host to start.", "Next up: `<game>`" with its
+  your own tile and name, "Leave room", "You’re in. Waiting for the host to start.", "Next up: `<game>`" with its
   how-to-play, "In the room (N)" with yours marked "(you)", and a foot note
   that the phone can be locked for 3 minutes. Leave room confirms, sends `leave` and returns to
   the join form; it forgets the room's token and saved name only if the link was live (else
   the seat is reaped after the grace window, or a rejoin reclaims it).
-- **Act.** Collect is a large white field plus *Send answer*; once sent, your card lies face down
-  on the phone. Guess Who's guess is every answer on a card, each with "Choose who wrote it", which
-  opens a searchable author picker (backs and names in two columns plus a search field), under the
-  question and "Who wrote each card? N of M named"; your own card is marked and unpickable, and a
-  placed guess can be changed. Most Likely To's vote reuses the same picker: a tap votes at once
-  (under the question: "Voted for X. Tap another name to change it.", and a check on the name); self-votes are allowed.
+- **Act.** Collect is a large white field plus *Send answer*; once sent, a large check says it
+  is in. Guess Who's guess is a panel per answer, each with "Choose a name", which opens a searchable
+  picker (tiles in columns for up to 8 names, compact rows past that), under the question and "Who
+  wrote each answer? N of M named"; your own answer is marked and unpickable, and a placed guess
+  shows the person with a "Change" button. Most Likely To's vote reuses the same picker: a tap votes at once
+  (under the question: "Voted for X. Tap another name to change it.", and a light outline and check on the name); self-votes are allowed.
 - **After you act.** "N of M answered/voted", the shared `ProgressBar` and a "look up at the
   big screen" line, in a polite status region. Counts only: player views do not say who.
-- **Results.** Your own number on a card beside "Round done". Guess Who then lists each answer with
-  its author and your guess, right or wrong. Most Likely To shows the counts-only tally. Who voted
+- **Results.** Your own number beside "Round done" (a 0 stays small). Guess Who then lists each answer
+  with your guess, right or wrong, over its author's strip. Most Likely To shows the counts-only
+  tally, under your own large tile and "The room picked you" if you won. Who voted
   for whom is never shown.
 - **Standings.** The compact `SessionStandings` "Overall" list shares the board's ranking and
-  top-total rule; the lead rows are on the action blue.
+  top-total rule; the lead rows are on the light fill.
 
 ## Screens
 

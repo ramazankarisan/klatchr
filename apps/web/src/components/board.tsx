@@ -1,38 +1,50 @@
 import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tokens } from '../tokens.js';
-import { CodeCards } from './cards.js';
+import { Icon } from './icons.js';
+import { RoomCode } from './pieces.js';
 import { LiveRegion, ReconnectingStrip, ScreenTitle, dimWhileReconnecting } from './surface.js';
 
 /** Board-scale type: clamped to the viewport so it reads from the couch on a 1080p/4K TV
  * and still fits a laptop (UX-1). Shared by the host screen's own pieces. */
 export const tvType = {
-  body: 'clamp(17px, 1.4vw, 26px)',
-  lead: 'clamp(20px, 1.9vw, 34px)',
-  title: 'clamp(26px, 2.6vw, 48px)',
-  button: 'clamp(18px, 1.6vw, 30px)',
+  body: 'clamp(18px, 1.55vw, 29px)',
+  lead: 'clamp(20px, 1.9vw, 36px)',
+  title: 'clamp(24px, 2.05vw, 39px)',
+  button: 'clamp(19px, 1.5vw, 28px)',
 } as const;
 
-const gutter = 'clamp(20px, 3.2vw, 64px)';
+// The board's side margin; past 1800px the content stops growing and the margin takes the rest.
+const gutter = 'max(clamp(20px, 3.4vw, 64px), calc((100% - 1672px) / 2))';
 
-/** The lobby's code-first join block: the room code dealt as four cards (the largest thing on
- * the board), then the join link "Join at <host>/<CODE>" (UX-2: the link opens the join form
- * with the code filled in). The host is this page's own origin (the VITE_WS_URL rule: never a
- * baked host). */
+/** The width the in-game code takes at the top right; a question beside it stays clear of it. */
+export const clearOfCode = { pr: { xs: 0, md: 'clamp(300px, 27vw, 500px)' } } as const;
+
+/** The lobby's code-first join block: the join link "Join at <host>/<CODE>" (UX-2: the link opens
+ * the join form with the code filled in) over the room code, the largest thing on the board. The
+ * host is this page's own origin (the VITE_WS_URL rule: never a baked host). */
 function JoinHero({ code, joinHost }: { code: string; joinHost: string }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 1.4vw, 28px)' }}>
-      <CodeCards code={code} size="hero" />
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.4vw, 26px)' }}>
       {joinHost === '' ? null : (
-        <Typography
-          sx={{ fontSize: 'clamp(22px, 2.3vw, 42px)', lineHeight: 1.2, overflowWrap: 'anywhere' }}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '.5em',
+            fontSize: 'clamp(21px, 2.1vw, 40px)',
+          }}
         >
-          Join at{' '}
-          <Box component="b" sx={{ fontWeight: 700 }}>
-            {joinHost}/{code}
-          </Box>
-        </Typography>
+          <Icon name="phone" />
+          <Typography sx={{ fontSize: 'inherit', lineHeight: 1.2, overflowWrap: 'anywhere' }}>
+            Join at{' '}
+            <Box component="b" sx={{ fontWeight: 700 }}>
+              {joinHost}/{code}
+            </Box>
+          </Typography>
+        </Box>
       )}
+      <RoomCode code={code} size="hero" />
     </Box>
   );
 }
@@ -40,30 +52,41 @@ function JoinHero({ code, joinHost }: { code: string; joinHost: string }): React
 /** In play the code sits small in the corner, with a quiet join line beside it. */
 function CornerCode({ code, joinHost }: { code: string; joinHost: string }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        flexWrap: 'wrap',
+        columnGap: 1.5,
+        // Beside the question on a wide board, above it on a narrow one.
+        position: { md: 'absolute' },
+        top: { md: 'clamp(18px, 2vw, 40px)' },
+        right: { md: gutter },
+        maxWidth: { md: 'clamp(290px, 26vw, 480px)' },
+      }}
+    >
       {joinHost === '' ? null : (
-        <Typography sx={{ fontSize: tvType.body, color: tokens.color.onTableSoft }}>
+        <Typography sx={{ fontSize: 'clamp(17px, 1.25vw, 24px)', color: tokens.color.textSoft }}>
           join at {joinHost}/{code}
         </Typography>
       )}
-      <CodeCards code={code} />
+      <RoomCode code={code} />
     </Box>
   );
 }
 
-/** The host shared-screen board (8.2, UX-1): the whole viewport is the table, up to 1800px
- * wide. In the lobby it is code-first: a join hero (and who is in) beside the game's content. `foot`,
- * the host's controls, stays on the bottom edge however long the page gets. In-game the code shrinks to the top corner, with a
- * small "join at <host>" line for latecomers (they join as spectators). The top bar carries
- * the round (`badge`), a status `hint` and the quiet `corner` control. */
+/** The host shared-screen board (8.2, UX-1): the whole viewport, its content up to 1800px wide. In the lobby
+ * it is code-first: the join hero beside the game's content, and who is in (`below`) under both.
+ * In-game the code shrinks to the top corner, with a small "join at <host>" line for latecomers
+ * (they join as spectators). `foot`, the host's controls, stays on the bottom edge however long
+ * the page gets. */
 export function Board({
   code,
   hint,
-  badge,
-  corner,
   joinHost,
   codeFirst = false,
-  heroFoot,
+  below,
   foot,
   children,
   reconnecting,
@@ -71,15 +94,13 @@ export function Board({
 }: {
   code: string;
   hint?: ReactNode;
-  badge?: ReactNode;
-  corner?: ReactNode;
   /** Where players join (this page's host); omitted on the recover / opening boards. */
   joinHost?: string;
   /** The lobby: show the code-first join hero instead of the corner code. */
   codeFirst?: boolean;
-  /** Under the join hero in the code-first lobby: how to play (UX-2) and who is in. */
-  heroFoot?: ReactNode;
-  /** Along the bottom edge of the table: the primary controls. */
+  /** Under the code-first lobby's two columns: who is in. */
+  below?: ReactNode;
+  /** Along the bottom edge: the host's controls. */
   foot?: ReactNode;
   children: ReactNode;
   reconnecting?: boolean;
@@ -89,9 +110,7 @@ export function Board({
   return (
     <Box
       sx={{
-        width: 'min(100%, 1800px)',
         minHeight: '100dvh',
-        mx: 'auto',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -101,55 +120,32 @@ export function Board({
       {reconnecting ? <ReconnectingStrip /> : null}
       <Box
         sx={{
+          position: 'relative',
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          gap: 'clamp(20px, 1.9vw, 44px)',
-          p: `clamp(16px, 1.7vw, 34px) ${gutter} clamp(16px, 1.4vw, 32px)`,
+          gap: 'clamp(14px, 1.3vw, 28px)',
+          p: `clamp(18px, 2.1vw, 42px) ${gutter} clamp(16px, 1.5vw, 30px)`,
           ...(reconnecting ? dimWhileReconnecting : {}),
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 3 }}>
-            {codeFirst ? (
-              <Typography sx={{ fontSize: tvType.lead, fontWeight: 700 }}>
-                Join on your phone
-              </Typography>
-            ) : null}
-            {badge}
-            {hint ? <Typography sx={{ fontSize: tvType.lead }}>{hint}</Typography> : null}
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 3 }}>
-            {corner}
-            {codeFirst ? null : <CornerCode code={code} joinHost={joinHost ?? ''} />}
-          </Box>
-        </Box>
+        {codeFirst ? null : <CornerCode code={code} joinHost={joinHost ?? ''} />}
+        {hint ? <Typography sx={{ fontSize: tvType.title }}>{hint}</Typography> : null}
         {codeFirst ? (
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 1.35fr) minmax(0, 1fr)',
-              },
-              gap: 'clamp(28px, 4vw, 80px)',
-              alignItems: 'start',
-            }}
-          >
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 2vw, 44px)' }}>
+          <>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+                gap: 'clamp(24px, 3vw, 60px)',
+                alignItems: 'start',
+              }}
+            >
               <JoinHero code={code} joinHost={joinHost ?? ''} />
-              {heroFoot}
+              <Box sx={{ minWidth: 0 }}>{children}</Box>
             </Box>
-            <Box sx={{ minWidth: 0 }}>{children}</Box>
-          </Box>
+            <Box sx={{ mt: 'auto' }}>{below}</Box>
+          </>
         ) : (
           children
         )}
@@ -160,10 +156,10 @@ export function Board({
             position: 'sticky',
             bottom: 0,
             zIndex: 1,
-            mx: gutter,
-            py: 'clamp(12px, 1.2vw, 22px)',
-            backgroundColor: tokens.color.table,
-            borderTop: `1px solid ${tokens.color.tableLine}`,
+            backgroundColor: tokens.color.ground,
+            borderTop: `2px solid ${tokens.color.line}`,
+            px: gutter,
+            py: 'clamp(12px, 1.1vw, 22px)',
             ...(reconnecting ? dimWhileReconnecting : {}),
           }}
         >

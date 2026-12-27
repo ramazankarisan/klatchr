@@ -62,7 +62,7 @@ describe('phone waiting room (UX-2)', () => {
     expect(screen.queryByRole('region', { name: /how to play/i })).toBeNull();
   });
 
-  it('lists who is in the room, you marked, plus your card and the lock-safe note', () => {
+  it('lists who is in the room, you marked, plus your tile and the lock-safe note', () => {
     renderPhone(frame({}));
     const room = screen.getByRole('region', { name: 'In the room' });
     expect(within(room).getByText('In the room (3)')).toBeTruthy();

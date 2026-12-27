@@ -270,3 +270,22 @@ table; B, a colour block per person; C, answers as playing cards. The owner pick
   are…" is "Who wrote what", "That's a wrap!" is "Round over". Dashes are gone from UI copy.
 - **Vote note.** "Nobody sees your pick until the reveal" is now "Votes are secret", since the
   reveal shows counts only.
+
+
+## plan-18: Evening (chosen 2026-12-27)
+
+"Face down" lasted a day: the owner was not happy with the result and asked for a new look on every
+screen. A first set of three directions was rejected as "too retro or gimmicky". From the second
+([design directions](https://claude.ai/artifact/FUFDwEU73CS7yPPwv5okNU): D, side by side; E, evening;
+F, colour labels) the owner picked **E**.
+
+- **Out:** the berry table, playing cards and card backs, the action blue, Rokkitt and Hanken Grotesk,
+  the one shadow.
+- **In:** dark petrol ground and panels, a colour and an initial tile per player, off-white actions,
+  Gabarito, icons on the board's buttons. See `design.md` for the tokens and rules.
+- **Layout.** The question starts at the top left, beside the code. The picked game holds its own
+  how-to-play and questions. Who is in runs along the foot of the lobby, and the standings along the
+  foot of the result. Close room joins the bottom bar.
+- **Wording.** "Show the cards" is "Show the answers", "Choose who wrote it" is "Choose a name",
+  "Leave & close room…" is "Close room", "Your answer is in, face down." is "Your answer is in.",
+  "Using the built-in question bank" is "Using the built-in questions". New: "The room picked you".

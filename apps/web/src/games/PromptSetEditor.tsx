@@ -19,7 +19,6 @@ import { boundedText } from '@klatchr/core';
 import { MAX_PROMPTS, MAX_PROMPT_LEN, type PromptPack } from '@klatchr/games';
 import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { face } from '../components/cards.js';
 import { Icon } from '../components/icons.js';
 import { tokens } from '../tokens.js';
 
@@ -115,8 +114,8 @@ export function PromptSetEditor({
         display: 'flex',
         flexDirection: 'column',
         gap: 2.5,
-        ...face,
-        p: 2.5,
+        pt: 2.5,
+        borderTop: `2px solid ${tokens.color.lineSoft}`,
       }}
     >
       <Box>
@@ -141,29 +140,6 @@ export function PromptSetEditor({
         </Box>
       </Box>
 
-      <Box>
-        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Label>Your questions, drag to reorder</Label>
-          <Typography sx={{ color: tokens.color.inkSoft }}>
-            {items.length} {items.length === 1 ? 'question' : 'questions'}
-          </Typography>
-        </Box>
-        {items.length > 0 ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-            <SortableContext
-              items={items.map((i) => i.text)}
-              strategy={verticalListSortingStrategy}
-            >
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 1 }}>
-                {items.map((item, i) => (
-                  <SortableRow key={item.text} item={item} index={i} onRemove={() => remove(i)} />
-                ))}
-              </Box>
-            </SortableContext>
-          </DndContext>
-        ) : null}
-      </Box>
-
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end' }}>
         <TextField
           label="Type a question of your own"
@@ -184,13 +160,46 @@ export function PromptSetEditor({
           variant="contained"
           onClick={addCustom}
           disabled={full}
+          startIcon={<Icon name="plus" />}
           sx={{ minHeight: 48, fontSize: 17 }}
         >
           Add
         </Button>
       </Box>
 
-      <Typography sx={{ color: tokens.color.inkSoft }}>
+      <Box>
+        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+          <Label>Your questions, drag to reorder</Label>
+          <Typography sx={{ color: tokens.color.textSoft }}>
+            {items.length} {items.length === 1 ? 'question' : 'questions'}
+          </Typography>
+        </Box>
+        {items.length > 0 ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext
+              items={items.map((i) => i.text)}
+              strategy={verticalListSortingStrategy}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 1,
+                  mt: 1,
+                  maxHeight: 'max(240px, 34vh)',
+                  overflowY: 'auto',
+                }}
+              >
+                {items.map((item, i) => (
+                  <SortableRow key={item.text} item={item} index={i} onRemove={() => remove(i)} />
+                ))}
+              </Box>
+            </SortableContext>
+          </DndContext>
+        ) : null}
+      </Box>
+
+      <Typography sx={{ color: tokens.color.textSoft }}>
         {items.length === 0
           ? 'No questions yet. The game plays its built-in ones.'
           : full
@@ -217,7 +226,7 @@ function SortableRow({
         display: 'flex',
         alignItems: 'center',
         gap: 1,
-        backgroundColor: isDragging ? tokens.color.action : tokens.color.cardWell,
+        backgroundColor: isDragging ? tokens.color.control : tokens.color.well,
         borderRadius: `${tokens.radius.control}px`,
         pl: 0.5,
         py: 0.5,
@@ -230,7 +239,7 @@ function SortableRow({
         {...listeners}
         sx={{
           cursor: 'grab',
-          color: tokens.color.inkSoft,
+          color: tokens.color.textSoft,
           fontSize: 20,
           display: 'grid',
           placeItems: 'center',
@@ -241,15 +250,15 @@ function SortableRow({
       >
         <Icon name="grip" />
       </Box>
-      <Typography sx={{ fontVariantNumeric: 'tabular-nums', color: tokens.color.inkSoft }}>
+      <Typography sx={{ fontVariantNumeric: 'tabular-nums', color: tokens.color.textSoft }}>
         {index + 1}
       </Typography>
       <Typography sx={{ flex: 1, lineHeight: 1.3 }}>{item.text}</Typography>
-      <Typography sx={{ fontSize: 15, color: tokens.color.inkSoft }}>{item.source}</Typography>
+      <Typography sx={{ fontSize: 15, color: tokens.color.textSoft }}>{item.source}</Typography>
       <IconButton
         aria-label={`Remove “${item.text}”`}
         onClick={onRemove}
-        sx={{ color: tokens.color.ink, fontSize: 18, width: 44, height: 44 }}
+        sx={{ color: 'inherit', fontSize: 18, width: 44, height: 44 }}
       >
         <Icon name="cross" />
       </IconButton>
@@ -258,5 +267,5 @@ function SortableRow({
 }
 
 function Label({ children }: { children: ReactNode }): ReactNode {
-  return <Typography sx={{ fontWeight: 700 }}>{children}</Typography>;
+  return <Typography sx={{ fontWeight: 650 }}>{children}</Typography>;
 }

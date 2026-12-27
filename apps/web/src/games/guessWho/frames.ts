@@ -64,7 +64,7 @@ export const asPlayerView = phaseNarrower<PlayerGameView>(PHASES);
 export function guessWhoStep(view: unknown): HostStep {
   const phase = asHostView(view)?.phase ?? null;
   if (phase === 'collect') {
-    return { label: 'Show the cards', advance: { type: 'advance', from: 'collect' } };
+    return { label: 'Show the answers', advance: { type: 'advance', from: 'collect' } };
   }
   if (phase === 'guess') {
     return { label: 'Reveal the authors', advance: { type: 'advance', from: 'guess' } };

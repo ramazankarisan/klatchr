@@ -1,7 +1,6 @@
 import { Box, Button, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { tokens } from '../tokens.js';
-import { face } from './cards.js';
 
 // While the socket heals (7.2) the surface behind the strip dims, so nobody reads a
 // stale state as live and stray taps don't land mid-drop (they queue in the transport).
@@ -26,10 +25,10 @@ export function ReconnectingStrip(): ReactNode {
         textAlign: 'center',
         py: 1,
         px: 1.5,
-        fontWeight: 700,
-        fontSize: 17,
+        fontWeight: 650,
+        fontSize: 19,
         color: tokens.color.ink,
-        backgroundColor: tokens.color.action,
+        backgroundColor: tokens.color.text,
       }}
     >
       Reconnecting…
@@ -39,7 +38,7 @@ export function ReconnectingStrip(): ReactNode {
 
 // Take an element out of the visual flow but keep it for assistive tech — the
 // standard clip-rect technique, used for each surface's single page `<h1>` (8.2 a11y).
-const srOnly = {
+export const srOnly = {
   position: 'absolute',
   // Strings: `sx` reads a bare 1 as 100%, which would push the page wider than the screen.
   width: '1px',
@@ -101,24 +100,25 @@ export function Recover({
       <Box
         aria-hidden
         sx={{
-          ...face,
-          width: 84,
-          height: 116,
+          width: 88,
+          height: 88,
           mb: 1,
           display: 'grid',
           placeItems: 'center',
-          fontFamily: tokens.font.display,
-          fontWeight: 700,
-          fontSize: 72,
+          borderRadius: '24px',
+          border: '3px solid',
+          fontWeight: 750,
+          fontSize: 56,
+          lineHeight: 1,
           color: tokens.color.bad,
         }}
       >
         !
       </Box>
-      <Typography variant="h2" sx={{ fontSize: 34, lineHeight: 1.05 }}>
+      <Typography variant="h2" sx={{ fontSize: 34, lineHeight: 1.15 }}>
         {title}
       </Typography>
-      <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 18, maxWidth: '30ch' }}>
+      <Typography sx={{ color: tokens.color.textSoft, fontSize: 20, maxWidth: '30ch' }}>
         {body}
       </Typography>
       <Button variant="contained" size="large" sx={{ mt: 1 }} onClick={onAction}>
@@ -131,8 +131,7 @@ export function Recover({
 /** The player surface (8.2): full-viewport, not a fake phone. The mockup bezel is
  * retired from production — a real phone doesn't need a phone drawn inside it. It's a
  * fluid column capped at a comfortable reading width, centered, filling the viewport
- * height so the primary action stays thumb-reachable. The table ground
- * comes from the page behind it. */
+ * height so the primary action stays thumb-reachable. */
 export function Phone({
   children,
   reconnecting,
@@ -147,7 +146,6 @@ export function Phone({
         minHeight: '100dvh',
         display: 'flex',
         flexDirection: 'column',
-        color: tokens.color.onTable,
       }}
     >
       <ScreenTitle>Klatchr</ScreenTitle>
