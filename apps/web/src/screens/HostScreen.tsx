@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../components/icons.js';
 import { RoundStandings } from '../components/standings.js';
 import { Recover } from '../components/surface.js';
 import { gameCatalog, viewsFor } from '../games/registry.js';
-import { GameLabel } from '../games/viewKit.js';
+import { GameLabel, Prompt } from '../games/viewKit.js';
 import type { Action, Transport, ViewFrame } from '../transport/types.js';
 import { useScreen } from '../useScreen.js';
 import { CustomizeQuestions } from './customizeQuestions.js';
@@ -133,6 +133,8 @@ export function HostScreen({
     },
   });
   const roundOver = over && !picking;
+  // Ended by the host mid-round: the game view would still say "thinking…". As on the phones.
+  const cutShort = roundOver && views !== null && views.hostStep(frame.gameView).advance !== null;
   const secondary = {
     variant: 'outlined',
     size: 'large',
@@ -246,11 +248,15 @@ export function HostScreen({
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: tv(12, 1.7, 34),
+            justifyContent: cutShort ? 'flex-start' : 'space-between',
+            gap: cutShort ? tv(24, 4, 80) : tv(12, 1.7, 34),
           }}
         >
-          <views.Host view={frame.gameView} players={frame.players} />
+          {cutShort ? (
+            <Prompt text="Round over" note="The host ended the round." />
+          ) : (
+            <views.Host view={frame.gameView} players={frame.players} />
+          )}
           {roundOver ? (
             <RoundStandings
               round={frame.scores}

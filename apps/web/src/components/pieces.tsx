@@ -43,7 +43,7 @@ export const nameLines = {
 
 /** In a narrow column, a name with a long word is set smaller, so "Bartholomew" stays in one piece. */
 export function nameSize(name: string): string {
-  return /\S{10}/.test(name) ? '.8em' : '1em';
+  return /\S{8}/.test(name) ? '.8em' : '1em';
 }
 
 /** What people type: a long word breaks, and right-to-left text keeps its punctuation in place. */

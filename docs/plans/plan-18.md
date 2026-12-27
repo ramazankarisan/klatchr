@@ -61,6 +61,8 @@ flows, messages, roles or what any view receives.
   had used whatever code came up and mostly full 16:9 screens. Every screen, button and dialog was then
   walked with WWWW codes, 20-character names and ten window sizes; `e2e/layout.spec.ts` keeps the code
   and Add covered. Also fixed: the corner code over the cards on Change game, players cut off in short
-  windows, long names and words spilling on the phone, an empty name search with no message.
+  windows, long names and words spilling on the phone, an empty name search with no message, names
+  cut to a letter or two in the final standings, a round the host ended still saying "thinking…", and no
+  visible reason when the question list is full.
 - Docs checked: `design.md`. A phone that reloads still returns to the start page and rejoins by code
   and name, as before.

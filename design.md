@@ -130,7 +130,7 @@ changes a pattern, update it here and log the cycle there.
   of the how-to-play steps. Pack buttons toggle (filled with a check when added), a field adds your
   own, rows drag to reorder (list order is ask order) and each can be removed; the list scrolls in
   itself. Every press of Add answers: the new row scrolls into view, outlined; an empty field takes the
-  focus; a repeated question is kept in the field with "This question is already in your list." An opened, emptied list disables Start with a hint.
+  focus; a repeated question is kept in the field with "This question is already in your list." and a full list says so there too. An opened, emptied list disables Start with a hint.
 - **Who has acted.** One `ActedProgress`: "N of M `<verb>`", then an entry per seated player: their
   tile in colour and a check once they have acted, a dashed outline without colour until then
   ("thinking…", read out only in a big room). Large while people answer or vote, one compact row
@@ -144,6 +144,8 @@ changes a pattern, update it here and log the cycle there.
   beside a ranked bar per player; a full bar would be every vote. No votes, no bar.
 - **Standings.** One ranked table (`RoundStandings`) along the foot of the result, an entry per
   player: `#`, Player, `+N` for this round (a 0 is only read out), Total.
+  Up to 4 players share one row, 5 or 6 stand in rows of three so names stay whole. A round the host
+  ended shows "Round over" instead of the unfinished game view, as on the phones.
   Competition ranking (1, 1, 3); every player on the top total above 0 is on the light fill, or on
   their own colour, larger, once the set is over. The bottom bar reads `Round N of M` in play and
   `Round N of M · standings` after (`Round N` / `Round N · standings` when the set is unbounded),

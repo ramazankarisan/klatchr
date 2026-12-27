@@ -91,6 +91,17 @@ describe('PromptSetEditor (Cycle 11)', () => {
     await user.click(add);
     expect(screen.getByText('This question is already in your list.')).toBeTruthy();
     expect(changes).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: /remove .*My own/i }));
+    expect(screen.queryByText('This question is already in your list.')).toBeNull();
+  });
+
+  it('a full list says so beside the field, and offers no pack it cannot add', () => {
+    const initial = Array.from({ length: 50 }, (_, i) => `Question ${i}?`);
+    render(withTheme(<PromptSetEditor packs={PACKS} initial={initial} onChange={() => {}} />));
+    expect(screen.getByText(/max of 50 questions/i)).toBeTruthy();
+    for (const pack of screen.getAllByRole('button', { pressed: false })) {
+      expect((pack as HTMLButtonElement).disabled).toBe(true);
+    }
   });
 
   it('F1 rehydrates from an initial list and appends to it (no replace)', async () => {

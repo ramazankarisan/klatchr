@@ -52,7 +52,7 @@ function AnswerPanel({
           flex: 1,
           display: 'flex',
           alignItems: 'center',
-          p: `${dense ? tv(6, 0.5, 28) : tv(8, 1.2, 28)} clamp(14px, 1.7vw, 32px)`,
+          p: `${dense ? tv(6, 0.5, 28) : tv(8, 1, 24)} clamp(14px, 1.7vw, 32px)`,
           fontWeight: 600,
           fontSize: answerSize(text, dense),
           lineHeight: 1.18,
@@ -137,7 +137,7 @@ function RevealBoard({
                 ...(dense ? { minHeight: '1.75em' } : {}),
                 py: '.2em',
                 fontWeight: 700,
-                fontSize: dense ? tv(21, 1.75, 33) : tv(30, 3.3, 63),
+                fontSize: dense ? tv(21, 1.75, 33) : tv(26, 2.8, 54),
                 lineHeight: 1.1,
               }}
             >

@@ -69,6 +69,12 @@ export function PromptSetEditor({
   const [fresh, setFresh] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const full = items.length >= MAX_PROMPTS;
+  // Beside the field, since the list can push what stands below it off the screen.
+  const note = full
+    ? `That’s the max of ${MAX_PROMPTS} questions. Remove one to add another.`
+    : repeated
+      ? 'This question is already in your list.'
+      : '';
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -79,6 +85,7 @@ export function PromptSetEditor({
   const commit = (next: readonly Item[]): void => {
     const capped = next.slice(0, MAX_PROMPTS); // never show more than the game will play (F3)
     setItems(capped);
+    setRepeated(false);
     onChange(capped.map((i) => i.text));
   };
 
@@ -141,6 +148,7 @@ export function PromptSetEditor({
                 key={pack.id}
                 onClick={() => togglePack(pack)}
                 aria-pressed={added}
+                disabled={full && !added}
                 variant={added ? 'contained' : 'outlined'}
                 color={added ? 'primary' : 'inherit'}
                 startIcon={<Icon name={added ? 'check' : 'plus'} />}
@@ -184,8 +192,8 @@ export function PromptSetEditor({
             Add
           </Button>
         </Box>
-        <Typography aria-live="polite" sx={{ mt: repeated ? 0.75 : 0 }}>
-          {repeated ? 'This question is already in your list.' : ''}
+        <Typography aria-live="polite" sx={{ mt: note === '' ? 0 : 0.75 }}>
+          {note}
         </Typography>
       </Box>
 
@@ -230,9 +238,7 @@ export function PromptSetEditor({
       <Typography sx={{ color: tokens.color.textSoft }}>
         {items.length === 0
           ? 'No questions yet. Add a pack, or type your own.'
-          : full
-            ? `That’s the max of ${MAX_PROMPTS} questions.`
-            : `Played in this order, one per round. The game ends after ${items.length} ${items.length === 1 ? 'round' : 'rounds'}.`}
+          : `Played in this order, one per round. The game ends after ${items.length} ${items.length === 1 ? 'round' : 'rounds'}.`}
       </Typography>
     </Box>
   );
