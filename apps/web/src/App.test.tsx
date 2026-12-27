@@ -57,11 +57,12 @@ describe('App', () => {
     await user.click(await screen.findByRole('button', { name: /start the round/i }));
     expect(await screen.findByText(/answered/i)).toBeTruthy();
 
-    await user.click(await screen.findByRole('button', { name: /show the cards/i }));
-    expect(await screen.findByText(/guess who wrote each card/i)).toBeTruthy();
+    await user.click(await screen.findByRole('button', { name: /show the answers/i }));
+    expect(await screen.findByText(/guess who wrote each answer/i)).toBeTruthy();
 
     await user.click(await screen.findByRole('button', { name: /reveal the authors/i }));
-    expect(await screen.findByText(/who wrote what/i)).toBeTruthy();
+    expect(await screen.findByRole('table', { name: /standings/i })).toBeTruthy();
+    expect(screen.queryByText('Who wrote this?')).toBeNull(); // every answer has its author
     expect(await screen.findByRole('button', { name: /new round/i })).toBeTruthy();
   });
 

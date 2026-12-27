@@ -75,8 +75,20 @@ describe('results', () => {
 
   it('shows your received-vote count and the ranked tally', () => {
     renderView(results);
-    expect(screen.getByText(/votes this round/i)).toBeTruthy();
+    expect(screen.getByText(/1 vote this round/i)).toBeTruthy();
     expect(screen.getByText('Marcus')).toBeTruthy();
     expect(screen.getByText('Lena')).toBeTruthy();
+  });
+
+  it('tells you when the room picked you, with your share of the votes', () => {
+    renderView({
+      ...results,
+      tally: [
+        { playerId: 'p1', points: 2 },
+        { playerId: 'p2', points: 1 },
+      ],
+    });
+    expect(screen.getByRole('heading', { name: 'The room picked you' })).toBeTruthy();
+    expect(screen.getByText('2 of 3 votes')).toBeTruthy();
   });
 });

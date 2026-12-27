@@ -1,10 +1,10 @@
-import { Box, Button, TextField, Typography } from '@mui/material';
+import { Box, Button, InputAdornment, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { tvType } from '../components/board.js';
-import { PlayerTag, face } from '../components/cards.js';
+import { clearOfCode, tvType } from '../components/board.js';
 import { Icon } from '../components/icons.js';
+import { PlayerTag, PlayerTile, nameLines, panel } from '../components/pieces.js';
 import { nameOf } from '../players.js';
-import { tokens } from '../tokens.js';
+import { playerMark, tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
 import type { PlayerViewProps } from './viewProps.js';
 
@@ -21,7 +21,7 @@ export function GameLabel({ name }: { name: string | undefined }): ReactNode {
     return null;
   }
   return (
-    <Typography component="span" sx={{ fontSize: { xs: 17, md: tvType.lead }, fontWeight: 700 }}>
+    <Typography component="span" sx={{ fontSize: { xs: 18, md: tvType.body }, fontWeight: 650 }}>
       {name}
     </Typography>
   );
@@ -31,11 +31,13 @@ export function GameLabel({ name }: { name: string | undefined }): ReactNode {
 export function PhonePrompt({ text, note }: { text: string; note?: ReactNode }): ReactNode {
   return (
     <Box>
-      <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.05 }}>
+      <Typography variant="h2" sx={{ fontSize: 28, lineHeight: 1.15 }}>
         {text}
       </Typography>
       {note === undefined ? null : (
-        <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 17, mt: 1 }}>
+        <Typography
+          sx={{ color: tokens.color.textSoft, fontSize: 18, mt: 0.75, textWrap: 'balance' }}
+        >
           {note}
         </Typography>
       )}
@@ -53,13 +55,12 @@ export function Prompt({
   compact = false,
 }: { text: string; note?: ReactNode; compact?: boolean }): ReactNode {
   return (
-    <Box>
+    <Box sx={clearOfCode}>
       <Typography
         variant="h2"
         sx={{
-          fontSize: compact ? 'clamp(30px, 3.3vw, 60px)' : 'clamp(38px, 5vw, 88px)',
-          lineHeight: 1,
-          maxWidth: compact ? '40ch' : '27ch',
+          fontSize: compact ? 'clamp(28px, 2.9vw, 56px)' : 'clamp(34px, 4.1vw, 78px)',
+          lineHeight: 1.1,
         }}
       >
         {text}
@@ -67,9 +68,9 @@ export function Prompt({
       {note === undefined ? null : (
         <Typography
           sx={{
-            fontSize: tvType.lead,
-            color: tokens.color.onTableSoft,
-            mt: 'clamp(8px, .9vw, 16px)',
+            fontSize: tvType.body,
+            color: tokens.color.textSoft,
+            mt: 'clamp(4px, .5vw, 10px)',
           }}
         >
           {note}
@@ -79,25 +80,29 @@ export function Prompt({
   );
 }
 
-/** A board view's parts, stacked with board-scale space between them. */
+/** A board view's parts, stacked with board-scale space between them, down the whole board. */
 export function BoardStack({ children }: { children: ReactNode }): ReactNode {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'clamp(20px, 2.1vw, 46px)' }}>
+    <Box
+      sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'clamp(14px, 1.4vw, 30px)' }}
+    >
       {children}
     </Box>
   );
 }
 
-/** A tappable name, a candidate in a picker; `selected` fills it. Reads on the table and on a
- * card alike, since it takes its ink from the ground. */
+/** A tappable name, a candidate in a picker; `selected` outlines it and ticks it. With `stacked`
+ * the tile sits over the name, large; without, beside it, so a big room stays short to scroll. */
 function NameChip({
   id,
   players,
+  stacked,
   selected = false,
   onClick,
 }: {
   id: string;
   players: readonly PublicPlayer[];
+  stacked: boolean;
   selected?: boolean;
   onClick: () => void;
 }): ReactNode {
@@ -107,27 +112,36 @@ function NameChip({
       color="inherit"
       aria-pressed={selected || undefined}
       sx={{
-        justifyContent: 'flex-start',
-        minHeight: 52,
-        px: 1.25,
-        fontSize: 17,
+        ...panel,
+        position: 'relative',
+        flexDirection: stacked ? 'column' : 'row',
+        justifyContent: stacked ? 'center' : 'flex-start',
+        gap: 1,
+        minHeight: 56,
+        minWidth: 0,
+        p: stacked ? '12px 6px 10px' : '6px 10px',
+        fontSize: 18,
         lineHeight: 1.15,
-        textAlign: 'left',
-        overflowWrap: 'anywhere',
-        border: '1.5px solid color-mix(in srgb, currentColor 45%, transparent)',
+        textAlign: stacked ? 'center' : 'left',
+        '&:hover': { backgroundColor: tokens.color.control },
         ...(selected
-          ? {
-              color: tokens.color.ink,
-              backgroundColor: tokens.color.action,
-              borderColor: tokens.color.action,
-              '&:hover': { backgroundColor: tokens.color.action },
-            }
+          ? { borderColor: tokens.color.text, boxShadow: `inset 0 0 0 2px ${tokens.color.text}` }
           : {}),
       }}
     >
-      <PlayerTag id={id} players={players} />
+      <PlayerTile id={id} players={players} sx={{ fontSize: stacked ? 24 : 18 }} />
+      <Box component="span" sx={nameLines}>
+        {nameOf(id, players)}
+      </Box>
       {selected ? (
-        <Box component="span" sx={{ ml: 'auto', pl: 0.5, display: 'inline-flex' }}>
+        <Box
+          component="span"
+          sx={{
+            display: 'inline-flex',
+            fontSize: 24,
+            ...(stacked ? { position: 'absolute', top: 8, right: 8 } : { ml: 'auto' }),
+          }}
+        >
           <Icon name="check" />
         </Box>
       ) : null}
@@ -135,20 +149,27 @@ function NameChip({
   );
 }
 
+// Up to this many names the picker shows large tiles; past it, compact rows.
+const STACKED_MAX = 8;
+
 /** A search field over the names; `selectedId` fills its name. One tap → onPick. */
 export function NamePicker({
   candidates,
   players,
   selectedId,
+  columns = 2,
   onPick,
 }: {
   candidates: readonly string[];
   players: readonly PublicPlayer[];
   selectedId?: string | undefined;
+  /** Tiles per row in a small room. */
+  columns?: 2 | 3;
   onPick: (id: string) => void;
 }): ReactNode {
   const [search, setSearch] = useState('');
   const q = search.trim().toLowerCase();
+  const stacked = candidates.length <= STACKED_MAX;
   const shown = candidates.filter((id) => nameOf(id, players).toLowerCase().includes(q));
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -156,21 +177,34 @@ export function NamePicker({
         label="Search names"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        // Quieter than the names it filters: an outline in the ground's own ink.
-        sx={{
-          '& .MuiOutlinedInput-root': { color: 'inherit', backgroundColor: 'transparent' },
-          '& .MuiOutlinedInput-input': { py: 1.25 },
-          '& .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline': {
-            borderColor: 'color-mix(in srgb, currentColor 45%, transparent)',
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start" sx={{ color: tokens.color.textSoft, fontSize: 22 }}>
+                <Icon name="search" />
+              </InputAdornment>
+            ),
           },
         }}
+        // Quieter than the names it filters.
+        sx={{
+          '& .MuiOutlinedInput-root': { color: 'inherit', backgroundColor: tokens.color.well },
+          '& .MuiOutlinedInput-input': { py: 1.25 },
+        }}
       />
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${stacked ? columns : 2}, minmax(0, 1fr))`,
+          gap: 1,
+        }}
+      >
         {shown.map((id) => (
           <NameChip
             key={id}
             id={id}
             players={players}
+            stacked={stacked}
             selected={id === selectedId}
             onClick={() => onPick(id)}
           />
@@ -180,8 +214,8 @@ export function NamePicker({
   );
 }
 
-/** A phone reveal screen: "Round done" with your own number on a card, then the
- * game's own breakdown (cards, a tally, …) as children. */
+/** A phone reveal screen: "Round done" with your own number large (a 0 stays small), then the
+ * game's own breakdown (answers, a tally, …) as children. */
 export function PlayerResults({
   value,
   unit,
@@ -189,29 +223,17 @@ export function PlayerResults({
 }: { value: number; unit: string; children: ReactNode }): ReactNode {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, flex: 1 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
-        <Box
-          sx={{
-            ...face,
-            flex: '0 0 auto',
-            minWidth: 84,
-            height: 116,
-            px: 1,
-            display: 'grid',
-            placeItems: 'center',
-            fontFamily: tokens.font.display,
-            fontWeight: 700,
-            fontSize: 72,
-            lineHeight: 1,
-          }}
-        >
-          {value}
-        </Box>
+      <Box sx={{ ...panel, display: 'flex', alignItems: 'center', gap: 2.5, p: '16px 20px' }}>
+        {value > 0 ? (
+          <Box component="span" sx={{ fontWeight: 750, fontSize: 72, lineHeight: 1 }}>
+            {value}
+          </Box>
+        ) : null}
         <Box>
-          <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.05 }}>
+          <Typography variant="h2" sx={{ fontSize: 26, lineHeight: 1.15 }}>
             Round done
           </Typography>
-          <Typography sx={{ color: tokens.color.onTableSoft, fontSize: 18, mt: 0.5 }}>
+          <Typography sx={{ color: tokens.color.textSoft, fontSize: 18 }}>
             You got {value} {unit}
           </Typography>
         </Box>
@@ -250,7 +272,8 @@ type TallyRow = { playerId: string; points: number };
 // Past this many rows a board tally splits into two columns, so a full room fits a TV.
 const ONE_COLUMN_MAX = 10;
 
-/** A ranked horizontal bar per player (votes/points); the leaders in the action blue. */
+/** A ranked horizontal bar per player (votes), in the player's colour. The bar's outline is
+ * every vote cast, so its fill is the share that went to them. */
 export function TallyBars({
   rows,
   players,
@@ -262,7 +285,10 @@ export function TallyBars({
   board?: boolean;
 }): ReactNode {
   const ranked = [...rows].sort((a, b) => b.points - a.points);
-  const max = Math.max(1, ...ranked.map((r) => r.points));
+  const total = Math.max(
+    1,
+    ranked.reduce((sum, r) => sum + r.points, 0),
+  );
   const split = board && ranked.length > ONE_COLUMN_MAX;
   const half = split ? Math.ceil(ranked.length / 2) : ranked.length;
   const columns = split ? [ranked.slice(0, half), ranked.slice(half)] : [ranked];
@@ -274,69 +300,75 @@ export function TallyBars({
           xs: 'minmax(0, 1fr)',
           md: `repeat(${columns.length}, minmax(0, 1fr))`,
         },
-        alignItems: 'start',
-        gap: 'clamp(8px, .8vw, 16px) clamp(24px, 3vw, 60px)',
-        fontSize: split ? tvType.body : board ? tvType.lead : 18,
+        gap: 'clamp(8px, .8vw, 16px) clamp(20px, 2.2vw, 44px)',
+        fontSize: split ? 'clamp(17px, 1.3vw, 25px)' : board ? tvType.lead : 18,
       }}
     >
       {columns.map((column) => (
-        <TallyColumn
+        <Box
           key={column[0]?.playerId ?? 'empty'}
-          rows={column}
-          max={max}
-          players={players}
-          board={board}
-        />
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: board
+              ? 'fit-content(42%) minmax(0, 1fr) auto'
+              : 'fit-content(52%) minmax(0, 1fr) auto',
+            alignContent: 'space-around',
+            alignItems: 'center',
+            gap: split
+              ? 'clamp(3px, .25vw, 6px) clamp(12px, 1vw, 20px)'
+              : board
+                ? 'clamp(6px, .6vw, 14px) clamp(12px, 1.2vw, 24px)'
+                : '10px 14px',
+          }}
+        >
+          {column.map((r) => (
+            <TallyBar key={r.playerId} row={r} total={total} players={players} />
+          ))}
+        </Box>
       ))}
     </Box>
   );
 }
 
-function TallyColumn({
-  rows,
-  max,
+function TallyBar({
+  row,
+  total,
   players,
-  board,
-}: {
-  rows: readonly TallyRow[];
-  max: number;
-  players: readonly PublicPlayer[];
-  board: boolean;
-}): ReactNode {
+}: { row: TallyRow; total: number; players: readonly PublicPlayer[] }): ReactNode {
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: 'fit-content(45%) minmax(0, 1fr) auto',
-        alignItems: 'center',
-        gap: board ? 'clamp(8px, .8vw, 16px) clamp(16px, 1.6vw, 32px)' : '10px 16px',
-      }}
-    >
-      {rows.map((r) => {
-        const win = r.points === max; // all tied leaders (F5 co-winners); max is at least 1
-        return (
-          <Box key={r.playerId} sx={{ display: 'contents' }}>
-            <Box component="span" sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
-              {nameOf(r.playerId, players)}
-            </Box>
-            <Box
-              sx={{
-                height: '1.1em',
-                minWidth: 2,
-                width: `${(r.points / max) * 100}%`,
-                borderRadius: '3px',
-                backgroundColor: win ? tokens.color.action : tokens.color.tableLine,
-              }}
-            />
-            <Box
-              component="span"
-              sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}
-            >
-              {r.points}
-            </Box>
-          </Box>
-        );
-      })}
+    <Box sx={{ display: 'contents' }}>
+      <PlayerTag id={row.playerId} players={players} />
+      <Box
+        sx={{
+          height: '1.6em',
+          overflow: 'hidden',
+          borderRadius: '.4em',
+          // No votes, no bar: an empty outline would read as a field.
+          ...(row.points > 0
+            ? { border: `2px solid ${tokens.color.line}`, backgroundColor: tokens.color.panel }
+            : {}),
+        }}
+      >
+        <Box
+          sx={{
+            height: '100%',
+            width: `${(row.points / total) * 100}%`,
+            backgroundColor: playerMark(row.playerId, players).color,
+          }}
+        />
+      </Box>
+      <Box
+        component="span"
+        sx={{
+          fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+          textAlign: 'right',
+          whiteSpace: 'nowrap',
+          ...(row.points > 0 ? {} : { color: tokens.color.textSoft, fontWeight: 450 }),
+        }}
+      >
+        {row.points} {row.points === 1 ? 'vote' : 'votes'}
+      </Box>
     </Box>
   );
 }

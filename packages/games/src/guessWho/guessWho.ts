@@ -181,7 +181,7 @@ function fnv1a(text: string): number {
 export const guessWho: Game<GWState, GWEvent> = {
   id: 'guess-who',
   name: 'Guess Who Said It',
-  description: 'Everyone answers a prompt, then guesses who said which.',
+  description: 'Everyone answers a question, then guesses who wrote what.',
   contexts: ['teams'],
   minPlayers: 3,
   maxPlayers: 12,

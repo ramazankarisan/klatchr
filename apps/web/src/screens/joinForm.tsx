@@ -1,7 +1,7 @@
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { CodeCards } from '../components/cards.js';
 import { Icon } from '../components/icons.js';
+import { RoomCode, panel } from '../components/pieces.js';
 import { forgetJoinLink } from '../joinLink.js';
 import { tokens } from '../tokens.js';
 import { storedNick } from '../transport/factory.js';
@@ -14,18 +14,21 @@ function LinkedRoom({ code, onClear }: { code: string; onClear: () => void }): R
     <Box
       component="section"
       aria-label={`Joining room ${code}`}
-      sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1.5 }}
+      sx={{
+        ...panel,
+        p: '12px 16px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: 1.5,
+      }}
     >
       <Box sx={{ ...column, gap: 1 }}>
         <Typography sx={{ fontWeight: 600 }}>Joining room</Typography>
-        <CodeCards code={code} size="form" />
+        <RoomCode code={code} size="form" />
       </Box>
-      <Button
-        variant="text"
-        color="inherit"
-        onClick={onClear}
-        sx={{ fontSize: 16, textDecoration: 'underline', textUnderlineOffset: '.25em' }}
-      >
+      <Button variant="outlined" color="inherit" onClick={onClear} sx={{ fontSize: 17 }}>
         Not this room?
       </Button>
     </Box>
@@ -34,7 +37,7 @@ function LinkedRoom({ code, onClear }: { code: string; onClear: () => void }): R
 
 /**
  * The phone's join form. A `/<CODE>` or `?code=` link (UX-2) arrives as `linkedCode`: the
- * code is filled in and shown on a card, focus starts on the name, and "Not this room?"
+ * code is filled in and shown large, focus starts on the name, and "Not this room?"
  * clears it back to a typed code. Back returns to the landing.
  */
 export function JoinForm({
@@ -63,15 +66,15 @@ export function JoinForm({
       sx={{ ...column, gap: 3, width: '100%', maxWidth: 420, mx: 'auto' }}
     >
       <Button
-        variant="text"
+        variant="outlined"
         color="inherit"
         onClick={onBack}
         startIcon={<Icon name="back" />}
-        sx={{ alignSelf: 'flex-start', fontSize: 17, ml: -1 }}
+        sx={{ alignSelf: 'flex-start', fontSize: 17, px: 1.75 }}
       >
         Back
       </Button>
-      <Typography variant="h2" component="h1" sx={{ fontSize: 44, lineHeight: 1 }}>
+      <Typography variant="h2" component="h1" sx={{ fontSize: 38, lineHeight: 1.1 }}>
         Join a room
       </Typography>
       {linked !== null ? (
@@ -91,7 +94,6 @@ export function JoinForm({
           autoFocus
           sx={{
             '& input': {
-              fontFamily: tokens.font.display,
               fontWeight: 700,
               fontSize: 44,
               lineHeight: 1,
@@ -124,9 +126,9 @@ export function JoinForm({
         slotProps={{ htmlInput: { maxLength: 100, autoComplete: 'nickname' } }}
       />
       {resuming !== null ? (
-        <Typography sx={{ color: tokens.color.onTableSoft }}>
+        <Typography sx={{ color: tokens.color.textSoft }}>
           Resuming as{' '}
-          <Box component="span" sx={{ fontWeight: 700, color: tokens.color.onTable }}>
+          <Box component="span" sx={{ fontWeight: 700, color: tokens.color.text }}>
             {resuming}
           </Box>
           . Your seat and score are saved.
@@ -137,6 +139,7 @@ export function JoinForm({
         variant="contained"
         size="large"
         disabled={code.length < 4 || name.trim() === ''}
+        endIcon={<Icon name="next" />}
       >
         Join the room
       </Button>

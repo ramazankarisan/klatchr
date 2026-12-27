@@ -21,7 +21,7 @@ export function PhoneProgress({
   done: unknown;
   total: unknown;
   verb: string;
-  /** What to watch for next, e.g. "Look up at the big screen when the cards appear." */
+  /** What to watch for next, e.g. "Look up at the big screen when the answers appear." */
   next: string;
 }): ReactNode {
   const n = count(done);
@@ -36,11 +36,11 @@ export function PhoneProgress({
       aria-live="polite"
       sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}
     >
-      <Typography component="span" sx={{ fontSize: 21, fontWeight: 700 }}>
+      <Typography component="span" sx={{ fontSize: 22, fontWeight: 650 }}>
         {label}
       </Typography>
       <ProgressBar done={n} total={m} label={label} height={10} />
-      <Typography component="span" sx={{ fontSize: 16, color: tokens.color.onTableSoft }}>
+      <Typography component="span" sx={{ fontSize: 18, color: tokens.color.textSoft }}>
         {next}
       </Typography>
     </Box>

@@ -5,8 +5,8 @@ import { type Browser, type Page, type WebSocketRoute, expect, test } from '@pla
  * host board plus three player phones, each its own browser context, playing a
  * real round against the real server over sockets. It asserts the two hidden
  * facts never cross the wire early —
- *   - collect: another player's answer *text* is secret until the cards flip;
- *   - guess:   authorship (who wrote which card) is secret until the reveal.
+ *   - collect: another player's answer *text* is secret until the answers go up;
+ *   - guess:   authorship (who wrote which answer) is secret until the reveal.
  * and that a dropped player resumes its slot on reconnect (server-minted token).
  *
  * Scope: this proves *render-level* redaction (the secret/name is not on screen).
@@ -27,7 +27,7 @@ const PLAYERS = [
 /** The host's single control button, labelled by the phase it advances from. */
 const STEP = {
   start: 'Start the round',
-  show: 'Show the cards',
+  show: 'Show the answers',
   reveal: 'Reveal the authors',
 } as const;
 
@@ -143,7 +143,7 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   // before a game is picked there is no cap, and after it reads the game's maxPlayers.
   await expect(host.page.getByText(/^3 in the room$/)).toBeVisible(); // no game → no cap
   await host.page.getByRole('button', { name: /guess who said it/i }).click();
-  await expect(host.page.getByText(/3 \/ 12 in the room/)).toBeVisible();
+  await expect(host.page.getByText(/3 of 12 in the room/)).toBeVisible();
   await host.page.getByRole('button', { name: STEP.start }).click();
 
   // --- collect: everyone writes a secret answer ---
@@ -173,9 +173,9 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   await expect(adalyn.getByText(/up next round/)).toHaveCount(0);
   await expect(host.page.getByText(/3 of 3 answered/)).toBeVisible(); // still 3, no 4th seat
 
-  // --- guess: flip the cards (texts now public, authorship still hidden) ---
+  // --- guess: show the answers (texts now public, authorship still hidden) ---
   await host.page.getByRole('button', { name: STEP.show }).click();
-  // The board now shows every answer as an anonymised card.
+  // The board now shows every answer as an anonymous answer.
   for (const p of PLAYERS) {
     await expect(host.page.getByText(p.secret)).toBeVisible();
   }
@@ -187,11 +187,11 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   await expect(cyrus.getByText('Adalyn')).toHaveCount(0);
   await expect(cyrus.getByText('Bowen')).toHaveCount(0);
   await expect(cyrus.getByText(/Round done/)).toHaveCount(0);
-  // "Standings" and the "Who wrote what" are reveal-only.
+  // "Standings" is reveal-only.
   await expect(host.page.getByText('Standings')).toHaveCount(0);
   // UX-1: the board names who has *guessed* in its labelled progress region — so the page
-  // text outside that region must carry no player name at all, and no "Who wrote what".
-  const hostCards = host.page.getByRole('list', { name: 'Answer cards' });
+  // text outside that region must carry no player name at all.
+  const hostCards = host.page.getByRole('list', { name: 'Answers' });
   await expect(hostCards.getByRole('listitem')).toHaveCount(3);
   await expect(host.page.getByRole('region', { name: 'Who has acted' })).toBeVisible();
   const outsideProgress = await host.page.evaluate(() => {
@@ -203,11 +203,10 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   for (const p of PLAYERS) {
     expect(outsideProgress).not.toContain(p.name);
   }
-  await expect(host.page.getByText('Who wrote what')).toHaveCount(0);
 
-  // Exercise the real guess input over the socket: Adalyn names one card.
+  // Exercise the real guess input over the socket: Adalyn names one answer.
   await adalyn
-    .getByRole('button', { name: /Choose who wrote it/ })
+    .getByRole('button', { name: /Choose a name/ })
     .first()
     .click();
   await adalyn.getByLabel('Search names').fill('Cyrus');
@@ -222,7 +221,7 @@ test('a full round keeps answers and authorship secret, and resumes a dropped sl
   await expect(cyrus.getByText('Adalyn').first()).toBeVisible(); // hidden a moment ago
   // One ranked standings table at reveal (this round + total, UX-1).
   await expect(host.page.getByText('Standings').first()).toBeVisible();
-  await expect(hostCards.getByText('Adalyn')).toBeVisible(); // now on her card
+  await expect(hostCards.getByText('Adalyn')).toBeVisible(); // now on her answer
 });
 
 /**
@@ -361,21 +360,21 @@ test('a skipper still guesses, the board keeps a running tally, and the host can
   await host.page.getByRole('button', { name: STEP.start }).click();
   await expect(host.page.getByText(/round 1/i)).toBeVisible(); // round counter on the board
 
-  // Two answer; Cyrus skips — no card down, but he'll still guess.
+  // Two answer; Cyrus skips — no answer, but he'll still guess.
   await submitAnswer(phone('Adalyn'), PLAYERS[0].secret);
   await submitAnswer(phone('Bowen'), PLAYERS[1].secret);
   await phone('Cyrus')
     .getByRole('button', { name: /skip, i.ll just guess/i })
     .click();
   await expect(phone('Cyrus').getByText(/skipped/i)).toBeVisible();
-  // B4: skip is a real event now — the host counts the skipper as done (no card down).
+  // B4: skip is a real event now — the host counts the skipper as done (no answer).
   await expect(host.page.getByText(/3 of 3 answered/)).toBeVisible();
 
-  // Show the cards → the skipper can still name authors on the two answers.
+  // Show the answers → the skipper can still name authors on the two answers.
   await host.page.getByRole('button', { name: STEP.show }).click();
   await expect(
     phone('Cyrus')
-      .getByRole('button', { name: /choose who wrote it/i })
+      .getByRole('button', { name: /choose a name/i })
       .first(),
   ).toBeVisible();
 
@@ -468,7 +467,7 @@ test('host-authored questions drive the round and rotate without repeats (11)', 
 /**
  * Cycle 12 over the wire: a question set is the session. A one-question set plays exactly one
  * round, then the host lands on the game-over screen — no "New round". From there the host can
- * Leave & close the room and return to the landing, free to host again or join as a player.
+ * Close the room and return to the landing, free to host again or join as a player.
  */
 test('a spent question set ends the game, and the host can leave to start over (12)', async ({
   browser,
@@ -494,8 +493,8 @@ test('a spent question set ends the game, and the host can leave to start over (
   await expect(host.page.getByText(/all 1 question played/i)).toBeVisible();
   await expect(host.page.getByRole('button', { name: /new round/i })).toHaveCount(0);
 
-  // --- Leave & close room (confirmed) → back to the landing, ready to host again / join ---
-  await host.page.getByRole('button', { name: /leave & close room/i }).click();
+  // --- Close room (confirmed) → back to the landing, ready to host again / join ---
+  await host.page.getByRole('button', { name: /close room/i }).click();
   await host.page.getByRole('button', { name: /close room/i }).click();
   await expect(host.page.getByRole('button', { name: /host a room/i })).toBeVisible();
   await expect(host.page.getByRole('button', { name: /join a room/i })).toBeVisible();
@@ -569,7 +568,7 @@ test('a host reload mid-guess resumes the live round, phones unaffected (L5)', a
   for (const p of PLAYERS) {
     await submitAnswer(phone(p.name), p.secret);
   }
-  // Into the guess phase — the round is now live with anonymised cards on the board.
+  // Into the guess phase — the round is now live with anonymous answers on the board.
   await host.page.getByRole('button', { name: STEP.show }).click();
   await expect(host.page.getByRole('button', { name: STEP.reveal })).toBeVisible();
 
@@ -583,7 +582,7 @@ test('a host reload mid-guess resumes the live round, phones unaffected (L5)', a
   // The phones never noticed: a player can still name an author over the live socket.
   await expect(
     phone('Cyrus')
-      .getByRole('button', { name: /choose who wrote it/i })
+      .getByRole('button', { name: /choose a name/i })
       .first(),
   ).toBeVisible();
 });

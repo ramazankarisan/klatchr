@@ -99,8 +99,8 @@ describe('guess', () => {
 
   it('marks your own card (by id) and never offers it for guessing', () => {
     renderView(guess);
-    expect(screen.getByText(/your card/i)).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /choose who wrote it/i })).toHaveLength(1); // only c0
+    expect(screen.getByText(/your answer/i)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /choose a name/i })).toHaveLength(1); // only c0
   });
 
   it('F8 shows the prompt while guessing', () => {
@@ -118,14 +118,14 @@ describe('guess', () => {
       ],
       yourCardId: 'c0',
     });
-    expect(screen.getAllByText(/your card/i)).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: /choose who wrote it/i })).toHaveLength(1);
+    expect(screen.getAllByText(/your answer/i)).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /choose a name/i })).toHaveLength(1);
   });
 
   it('opens the picker, excludes yourself, and guesses the chosen player', async () => {
     const user = userEvent.setup();
     const { onEvent } = renderView(guess);
-    await user.click(screen.getByRole('button', { name: /choose who wrote it/i }));
+    await user.click(screen.getByRole('button', { name: /choose a name/i }));
     expect(screen.queryByRole('button', { name: /^You$/ })).toBeNull(); // p1 excluded
     await user.click(screen.getByRole('button', { name: /marcus/i }));
     expect(onEvent).toHaveBeenCalledWith({ type: 'guess', cardId: 'c0', author: 'p2' });
@@ -134,7 +134,7 @@ describe('guess', () => {
   it('lets a placed guess be re-opened and changed', async () => {
     const user = userEvent.setup();
     const { onEvent } = renderView({ ...guess, myGuesses: { c0: 'p2' } });
-    await user.click(screen.getByRole('button', { name: /marcus/i })); // the placed guess chip
+    await user.click(screen.getByRole('button', { name: /marcus/i })); // change the placed guess
     await user.click(screen.getByRole('button', { name: /lena/i })); // re-pick
     expect(onEvent).toHaveBeenCalledWith({ type: 'guess', cardId: 'c0', author: 'p3' });
   });
@@ -154,7 +154,7 @@ describe('reveal', () => {
       myGuesses: { c0: 'p2', c1: 'p2' },
     });
     expect(screen.getAllByText(/you guessed marcus/i)).toHaveLength(2);
-    expect(screen.getByText(/your card/i)).toBeTruthy();
+    expect(screen.getByText(/your answer/i)).toBeTruthy();
     expect(screen.getByText('1')).toBeTruthy(); // the personal score headline
   });
 });

@@ -50,7 +50,7 @@ export function mostLikelyToStep(view: unknown): HostStep {
 export const mostLikelyToHowTo = [
   'A question goes up: who in the room is most likely to…?',
   'Vote for someone on your phone. Votes are secret.',
-  'The tally goes up on the big screen. Most votes takes the round.',
+  'The votes go up on the big screen. Most votes wins the round.',
 ] as const;
 
 /** Each phase in words, for the screen-reader phase announcement (UX-2). */

@@ -1,5 +1,6 @@
-import { Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
+import { PlayerTile } from '../../components/pieces.js';
 import { nameOf } from '../../players.js';
 import type { PublicPlayer } from '../../transport/types.js';
 import { PhoneProgress } from '../phoneProgress.js';
@@ -57,8 +58,33 @@ function ResultsPhone({
   youId: string;
 }): ReactNode {
   const points = v.tally.find((t) => t.playerId === youId)?.points ?? 0;
+  const total = v.tally.reduce((sum, t) => sum + t.points, 0);
+  if (points > 0 && v.tally.every((t) => t.points <= points)) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            pt: 3,
+          }}
+        >
+          <PlayerTile id={youId} players={players} sx={{ fontSize: 88 }} />
+          <Typography variant="h2" sx={{ fontSize: 36, lineHeight: 1.15, mt: 3 }}>
+            The room picked you
+          </Typography>
+          <Typography sx={{ fontSize: 22, mt: 0.5 }}>
+            {points} of {total} votes
+          </Typography>
+        </Box>
+        <TallyBars rows={v.tally} players={players} />
+      </Box>
+    );
+  }
   return (
-    <PlayerResults value={points} unit="votes this round">
+    <PlayerResults value={points} unit={points === 1 ? 'vote this round' : 'votes this round'}>
       <TallyBars rows={v.tally} players={players} />
     </PlayerResults>
   );

@@ -36,7 +36,7 @@ describe('host game-over when the question set is spent (F4)', () => {
     expect(screen.getByText(/all 3 questions played/i)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /new round/i })).toBeNull(); // the set is spent
     expect(screen.getByRole('button', { name: /change game/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /leave & close room/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /close room/i })).toBeTruthy();
   });
 
   it('still offers "New round" mid-session (round below roundsTotal)', () => {
@@ -63,7 +63,7 @@ describe('host game-over when the question set is spent (F4)', () => {
 });
 
 describe('host leave + confirm dialogs (F6/F7)', () => {
-  it('A12 Leave & close room confirms, then sends leave and exits to the landing', async () => {
+  it('A12 Close room confirms, then sends leave and exits to the landing', async () => {
     const user = userEvent.setup();
     let exited = false;
     const t = new FrameTransport(frame({}));
@@ -77,7 +77,7 @@ describe('host leave + confirm dialogs (F6/F7)', () => {
         />,
       ),
     );
-    await user.click(screen.getByRole('button', { name: /leave & close room/i }));
+    await user.click(screen.getByRole('button', { name: /close room/i }));
     expect(screen.getByText(/close the room\?/i)).toBeTruthy();
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: /close room/i }),

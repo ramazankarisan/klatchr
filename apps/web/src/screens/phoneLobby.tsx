@@ -1,14 +1,15 @@
 import { Box, Button, Typography } from '@mui/material';
 import { type ReactNode, useState } from 'react';
-import { CardBack, PlayerTag } from '../components/cards.js';
 import { ConfirmDialog } from '../components/confirmDialog.js';
+import { Icon } from '../components/icons.js';
+import { PlayerTag, PlayerTile } from '../components/pieces.js';
 import { PhoneHowTo } from '../games/howTo.js';
 import type { GameOption } from '../games/registry.js';
-import { playerBack, tokens } from '../tokens.js';
+import { tokens } from '../tokens.js';
 import type { PublicPlayer } from '../transport/types.js';
 
 /**
- * The phone waiting room (UX-2): your card and a way out, what's up next and how it
+ * The phone waiting room (UX-2): who you are and a way out, what's up next and how it
  * plays, who's in the room, and a note that the phone can sleep. Leaving confirms first,
  * then the caller sends `leave` and goes back to the join form.
  */
@@ -33,11 +34,11 @@ export function PhoneLobby({
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
-          <CardBack back={playerBack(youId, players)} sx={{ fontSize: 14 }} />
+          <PlayerTile id={youId} players={players} sx={{ fontSize: 34 }} />
           <Typography
             variant="h3"
             component="p"
-            sx={{ fontSize: 34, lineHeight: 1, overflowWrap: 'anywhere' }}
+            sx={{ fontSize: 28, lineHeight: 1.1, overflowWrap: 'anywhere' }}
           >
             {me?.nickname ?? 'You'}
           </Typography>
@@ -46,18 +47,19 @@ export function PhoneLobby({
           variant="outlined"
           color="inherit"
           onClick={() => setConfirming(true)}
-          sx={{ flex: '0 0 auto', fontSize: 16 }}
+          startIcon={<Icon name="leave" />}
+          sx={{ flex: '0 0 auto', px: 1.75, fontSize: 17 }}
         >
           Leave room
         </Button>
       </Box>
-      <Typography variant="h2" sx={{ fontSize: 32, lineHeight: 1.05 }}>
+      <Typography variant="h2" sx={{ fontSize: 28, lineHeight: 1.15 }}>
         You’re in. Waiting for the host to start.
       </Typography>
       {game !== undefined && game.howTo.length > 0 ? (
         <PhoneHowTo game={game} />
       ) : (
-        <Typography sx={{ fontSize: 17, color: tokens.color.onTableSoft }}>
+        <Typography sx={{ fontSize: 18, color: tokens.color.textSoft }}>
           The host is picking a game.
         </Typography>
       )}
@@ -72,9 +74,9 @@ export function PhoneLobby({
         <Box
           component="ul"
           sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '14px 22px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: '12px 16px',
             m: 0,
             p: 0,
             listStyle: 'none',
@@ -88,7 +90,7 @@ export function PhoneLobby({
           ))}
         </Box>
       </Box>
-      <Typography sx={{ mt: 'auto', fontSize: 16, color: tokens.color.onTableSoft }}>
+      <Typography sx={{ mt: 'auto', fontSize: 17, color: tokens.color.textSoft }}>
         Keep this page open. You can lock your phone, and your seat waits 3 minutes.
       </Typography>
       <ConfirmDialog

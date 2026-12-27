@@ -148,10 +148,10 @@ describe('board chrome (UX-1)', () => {
     expect(screen.getByText(`join at ${window.location.host}/WXYZ`)).toBeTruthy();
   });
 
-  it('Leave & close room is a corner control, outside the primary row, still confirmed', async () => {
+  it('Close room stands apart from the round controls, still confirmed', async () => {
     const user = userEvent.setup();
     const t = renderHost(frame({ phase: 'IN_GAME', gameView: null }));
-    const leave = screen.getByRole('button', { name: 'Leave & close room…' });
+    const leave = screen.getByRole('button', { name: 'Close room' });
     const endGame = screen.getByRole('button', { name: /end round/i });
     expect(leave.parentElement).not.toBe(endGame.parentElement); // not in the action row
     await user.click(leave);
