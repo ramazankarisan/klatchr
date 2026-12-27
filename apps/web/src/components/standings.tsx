@@ -158,7 +158,7 @@ export function RoundStandings({
   const perRow = rows.length <= 4 ? Math.max(rows.length, 3) : roomy ? 3 : crowd ? 7 : 6;
   const size = crowd
     ? tv(16, 1.15, 22)
-    : final && rows.length <= 4
+    : final && rows.length <= 3
       ? tv(20, 2, 38)
       : tv(17, 1.4, 27);
   return (
